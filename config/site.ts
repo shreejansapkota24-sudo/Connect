@@ -49,9 +49,7 @@ export interface LegalDocumentItem {
 export interface PaymentMethodConfig {
   id: string;
   name: string;
-  taglineEn: string;
-  taglineNe: string;
-  accent: string;
+  logoUrl: string;
   enabled: boolean;
 }
 
@@ -185,31 +183,38 @@ export const siteConfig = {
     },
   ] as LegalDocumentItem[],
 
-  /** Local Nepali & international payment methods planned/supported inside Connect. */
+  /** Accepted payment options inside the Connect mobile app (real brand logos in /public/payments/). */
   paymentMethods: [
-    { id: "esewa", name: "eSewa", taglineEn: "Nepal's digital wallet", taglineNe: "नेपालको डिजिटल वालेट", accent: "#60BB46", enabled: true },
-    { id: "khalti", name: "Khalti", taglineEn: "Instant wallet & banking", taglineNe: "तुरुन्त वालेट र बैंकिङ", accent: "#5C2D91", enabled: true },
-    { id: "fonepay", name: "Fonepay", taglineEn: "QR & interbank transfer", taglineNe: "QR र अन्तरबैंक भुक्तानी", accent: "#D9232E", enabled: true },
-    { id: "imepay", name: "IME Pay", taglineEn: "Mobile wallet", taglineNe: "मोबाइल वालेट", accent: "#E31E24", enabled: true },
-    { id: "cards", name: "Visa / Mastercard", taglineEn: "International cards", taglineNe: "अन्तर्राष्ट्रिय कार्ड", accent: "#1A4D8F", enabled: true },
+    { id: "esewa", name: "eSewa", logoUrl: "/payments/esewa.svg", enabled: true },
+    { id: "khalti", name: "Khalti", logoUrl: "/payments/khalti.png", enabled: true },
+    { id: "fonepay", name: "Fonepay", logoUrl: "/payments/fonepay.png", enabled: true },
+    { id: "imepay", name: "IME Pay", logoUrl: "/payments/imepay.svg", enabled: true },
+    { id: "visa", name: "Visa", logoUrl: "/payments/visa.svg", enabled: true },
+    { id: "mastercard", name: "Mastercard", logoUrl: "/payments/mastercard.svg", enabled: true },
   ] satisfies PaymentMethodConfig[],
 
   /**
-   * "Introducing Connect" 60-second explainer video.
-   * To swap in your filmed video later, replace `src` (or paste a `youtubeUrl`) and set `comingSoon: false`.
+   * "Introducing Connect" 60-second narrated explainer videos (English & Nepali with voiceover + soft music).
+   * To swap in filmed videos later, replace `en.src` / `ne.src` (or paste `youtubeUrl`) and set `comingSoon: false`.
    */
   video: {
-    src: process.env.NEXT_PUBLIC_VIDEO_SRC || "/video/introducing-connect-1080p.mp4",
-    mobileSrc: process.env.NEXT_PUBLIC_VIDEO_MOBILE_SRC || "/video/introducing-connect-720p.mp4",
-    webm: process.env.NEXT_PUBLIC_VIDEO_WEBM || "/video/introducing-connect.webm",
+    src: process.env.NEXT_PUBLIC_VIDEO_SRC || "/video/introducing-connect-en.mp4",
+    en: {
+      src: process.env.NEXT_PUBLIC_VIDEO_EN_SRC || "/video/introducing-connect-en.mp4",
+      poster: "/video/poster-en.jpg",
+    },
+    ne: {
+      src: process.env.NEXT_PUBLIC_VIDEO_NE_SRC || "/video/introducing-connect-ne.mp4",
+      poster: "/video/poster-ne.jpg",
+    },
     youtubeUrl: process.env.NEXT_PUBLIC_VIDEO_YOUTUBE_URL || "",
-    poster: "/video/poster.jpg",
+    poster: "/video/poster-en.jpg",
     captionsEn: "/video/captions.en.vtt",
     captionsNe: "/video/captions.ne.vtt",
     durationSeconds: 60,
     comingSoon: true,
-    badgeEn: "Full launch video coming soon – stay tuned",
-    badgeNe: "पूर्ण लन्च भिडियो छिट्टै आउँदैछ – सँगै रहनुहोस्",
+    badgeEn: "Full filmed launch video coming soon – stay tuned",
+    badgeNe: "पूर्ण छायाङ्कित लन्च भिडियो छिट्टै आउँदैछ – सँगै रहनुहोस्",
   },
 
   /** Static approximate exchange rates (base = NPR) for transparent trip/guide estimates. */

@@ -8,7 +8,6 @@ import { LangSwitch } from "./LangSwitch";
 import { SocialIcon } from "./Icon";
 import { BrandLogo } from "./BrandLogo";
 import { ReplayIntroButton } from "./WelcomeIntro";
-import { PrayerFlagAccent } from "./NepalAccents";
 
 export function Footer({ ctx }: { ctx: Ctx }) {
   const { locale, t, settings, mode, apps } = ctx;
@@ -34,8 +33,7 @@ export function Footer({ ctx }: { ctx: Ctx }) {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-mountain-deep text-slate-300">
-      <PrayerFlagAccent />
+    <footer className="border-t border-white/10 bg-mountain-deep text-slate-300">
       <div className="wrap pb-28 pt-14 lg:pb-16">
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">

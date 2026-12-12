@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
 import { BrandLogo } from "./BrandLogo";
 import { LangSwitch } from "./LangSwitch";
-import { CurrencySwitcher, usePreferences } from "./PreferencesProvider";
+import { usePreferences } from "./PreferencesProvider";
 import type { Locale } from "@/lib/i18n";
 
 type NavItem = { href: string; label: string };
@@ -73,7 +73,7 @@ export function Header({ locale, logoUrl, siteName, nav, ctaLabel, ctaHref, menu
           <BrandLogo logoUrl={logoUrl} siteName={siteName} dark={theme === "dark"} />
         </Link>
 
-        <nav className="hidden items-center gap-0.5 rounded-full border border-stone-200/80 bg-cream/80 p-1 dark:border-slate-800 dark:bg-slate-900/90 xl:flex" aria-label="Main">
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
           {nav.map((n) => {
             const active = normalizedPath === n.href || (n.href !== "/" && normalizedPath.startsWith(n.href + "/"));
             return (
@@ -81,10 +81,10 @@ export function Header({ locale, logoUrl, siteName, nav, ctaLabel, ctaHref, menu
                 key={n.href}
                 href={n.href}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition-all duration-200 ${
+                className={`rounded-full px-3.5 py-2 text-[14.5px] font-semibold transition-colors ${
                   active
-                    ? "bg-white text-brand-deeper shadow-sm dark:bg-slate-800 dark:text-orange-300"
-                    : "text-stone-700 hover:bg-white/80 hover:text-brand-deeper dark:text-slate-300 dark:hover:bg-slate-800/70"
+                    ? "bg-brand-soft text-brand-deeper dark:bg-slate-800 dark:text-orange-300"
+                    : "text-stone-700 hover:bg-stone-100 hover:text-mountain dark:text-slate-300 dark:hover:bg-slate-800"
                 }`}
               >
                 {n.label}
@@ -93,10 +93,7 @@ export function Header({ locale, logoUrl, siteName, nav, ctaLabel, ctaHref, menu
           })}
         </nav>
 
-        <div className="flex items-center gap-2">
-          <div className="hidden md:block">
-            <CurrencySwitcher compact />
-          </div>
+        <div className="flex items-center gap-2.5">
           <LangSwitch locale={locale} className="hidden sm:inline-flex" />
           <button
             type="button"
@@ -112,7 +109,7 @@ export function Header({ locale, logoUrl, siteName, nav, ctaLabel, ctaHref, menu
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-stone-200 bg-white text-mountain shadow-sm transition hover:border-brand dark:border-slate-700 dark:bg-slate-900 dark:text-white xl:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-stone-200 bg-white text-mountain shadow-sm transition hover:border-brand dark:border-slate-700 dark:bg-slate-900 dark:text-white lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={menuLabel}
@@ -129,7 +126,7 @@ export function Header({ locale, logoUrl, siteName, nav, ctaLabel, ctaHref, menu
           role="dialog"
           aria-modal="true"
           aria-label={menuLabel}
-          className="fixed inset-0 z-50 flex h-[100dvh] flex-col bg-white dark:bg-[#0B1322] xl:hidden"
+          className="fixed inset-0 z-50 flex h-[100dvh] flex-col bg-white dark:bg-[#0B1322] lg:hidden"
         >
           <div className="wrap flex h-16 items-center justify-between border-b border-stone-100 dark:border-slate-800">
             <BrandLogo logoUrl={logoUrl} siteName={siteName} dark={theme === "dark"} />
@@ -170,7 +167,6 @@ export function Header({ locale, logoUrl, siteName, nav, ctaLabel, ctaHref, menu
               </Link>
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                 <LangSwitch locale={locale} />
-                <CurrencySwitcher />
               </div>
             </div>
           </div>

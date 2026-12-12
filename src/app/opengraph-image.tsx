@@ -63,12 +63,8 @@ export default function OpenGraphImage() {
           </div>
         </div>
 
-        <div style={{ display: "flex", gap: 8, width: "100%", height: 6 }}>
-          <div style={{ flex: 1, background: "#1D4ED8" }} />
-          <div style={{ flex: 1, background: "#F8FAFC" }} />
-          <div style={{ flex: 1, background: "#DC2626" }} />
-          <div style={{ flex: 1, background: "#15803D" }} />
-          <div style={{ flex: 1, background: "#F59E0B" }} />
+        <div style={{ display: "flex", fontSize: 22, color: "#94A3B8" }}>
+          connect-rosy-eta.vercel.app
         </div>
       </div>
     ),

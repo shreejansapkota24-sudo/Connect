@@ -16,7 +16,6 @@ import { MobileStickyBar } from "@/components/MobileStickyBar";
 import { LanguagePrompt } from "@/components/LanguagePrompt";
 import { PreferencesProvider } from "@/components/PreferencesProvider";
 import { PwaRegister } from "@/components/PwaRegister";
-import { PrayerFlagAccent } from "@/components/NepalAccents";
 import { JsonLd } from "@/components/JsonLd";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
@@ -63,7 +62,6 @@ export default async function LocaleLayout({ children, params }: { children: Rea
     { href: h("/tourists"), label: t("common.nav.tourists") },
     { href: h("/guides"), label: t("common.nav.guides") },
     { href: h("/trips"), label: locale === "ne" ? "यात्रा" : "Trips" },
-    { href: h("/destinations"), label: t("common.link.destinations") },
     { href: h("/how-it-works"), label: t("common.nav.how") },
     { href: h("/download"), label: t("common.nav.download") },
     { href: h("/help"), label: t("common.nav.help") },
@@ -85,7 +83,6 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[110] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-mountain focus:shadow-lift">
             {t("common.skip")}
           </a>
-          <PrayerFlagAccent />
           <LanguagePrompt locale={locale} />
           <Header locale={locale} logoUrl={settings.logoUrl} siteName={settings.siteName} nav={nav} ctaLabel={t("common.nav.cta")} ctaHref={h("/download")} menuLabel={t("common.nav.menu")} />
           <WelcomeIntro locale={locale} siteName={settings.siteName} />

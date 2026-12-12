@@ -8,7 +8,7 @@ import { pageMeta } from "@/lib/seo";
 import { PageHero } from "@/components/PageHero";
 import { Photo } from "@/components/Photo";
 import { CurrencySwitcher, PriceRange } from "@/components/PreferencesProvider";
-import { LazyTripCostEstimator } from "@/components/DynamicHomeExtras";
+import { LazyTripCostEstimator, LazyTripQuiz } from "@/components/DynamicHomeExtras";
 import { Icon } from "@/components/Icon";
 
 type P = { params: Promise<{ locale: string }> };
@@ -106,11 +106,11 @@ export default async function TripsPage({ params }: P) {
                   </div>
 
                   <div className="mt-5 flex flex-wrap gap-2.5 pt-1">
-                    <Link href={`${href(locale, "/guides")}?destination=${tr.destinationSlug}#directory`} className="btn btn-primary !px-5 !py-2.5 text-sm">
-                      {isNe ? "यस क्षेत्रका गाइड हेर्नुहोस्" : "Find guides for this trip"}
+                    <Link href={href(locale, "/download")} className="btn btn-primary !px-5 !py-2.5 text-sm">
+                      {isNe ? "Connect एपमा बुक गर्नुहोस्" : "Book in the Connect app"}
                     </Link>
-                    <Link href={href(locale, "/download")} className="btn btn-outline !px-5 !py-2.5 text-sm">
-                      {isNe ? "एपमा योजना बनाउनुहोस्" : "Plan in app"}
+                    <Link href={`${href(locale, "/guides")}?destination=${tr.destinationSlug}#directory`} className="btn btn-outline !px-5 !py-2.5 text-sm">
+                      {isNe ? "गाइड प्रोफाइल हेर्नुहोस्" : "Preview guides"}
                     </Link>
                   </div>
                 </div>
@@ -118,8 +118,9 @@ export default async function TripsPage({ params }: P) {
             ))}
           </div>
 
-          <div id="estimator" className="pt-4">
+          <div id="estimator" className="space-y-8 pt-4">
             <LazyTripCostEstimator locale={locale} />
+            <LazyTripQuiz locale={locale} />
           </div>
         </div>
       </section>

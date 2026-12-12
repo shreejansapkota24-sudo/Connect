@@ -1,33 +1,38 @@
 import { siteConfig } from "@/config/site";
 import type { Locale } from "@/lib/i18n";
 
+/**
+ * Clean "Accepted Payments" bar using real official payment brand logos.
+ * Clearly communicates that all bookings and payments happen inside the Connect mobile app (not on the website).
+ */
 export function PaymentMethodsSection({ locale }: { locale: Locale }) {
   const isNe = locale === "ne";
   const enabled = siteConfig.paymentMethods.filter((p) => p.enabled);
   if (!enabled.length) return null;
 
   return (
-    <section className="border-y border-stone-200/70 bg-cream/70 py-12 dark:border-slate-800 dark:bg-[#0E182B]">
+    <section className="border-y border-stone-200/70 bg-white py-12 dark:border-slate-800 dark:bg-[#0B1322]">
       <div className="wrap">
-        <div className="text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-ink-mute">
-            {isNe ? "स्थानीय र अन्तर्राष्ट्रिय भुक्तानी समर्थन" : "Supported local & international payments"}
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-ink-mute">
+            {isNe ? "स्वीकार गरिने भुक्तानी (एप भित्र)" : "Accepted Payments (In-App)"}
           </p>
-          <p className="mt-1.5 text-sm text-ink-soft">
-            {isNe ? "नेपालमा लोकप्रिय डिजिटल वालेट र कार्डमार्फत सुरक्षित बुकिङ" : "Built for Nepal's favourite digital wallets alongside international cards"}
+          <p className="mt-2 text-sm text-ink-soft">
+            {isNe
+              ? "सबै बुकिङ र भुक्तानी Connect मोबाइल एप भित्रै सुरक्षित रूपमा सम्पन्न हुन्छन्।"
+              : "All bookings and payments are handled securely inside the Connect mobile app."}
           </p>
         </div>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
           {enabled.map((pm) => (
             <div
               key={pm.id}
-              className="flex items-center gap-2.5 rounded-2xl border border-stone-200 bg-white px-4 py-3 shadow-sm dark:border-slate-700 dark:bg-slate-900"
+              title={pm.name}
+              className="flex h-14 min-w-[126px] items-center justify-center rounded-2xl border border-stone-200/90 bg-white px-5 py-2.5 shadow-sm transition hover:border-stone-300 dark:border-slate-700"
             >
-              <span className="h-3 w-3 rounded-full" style={{ background: pm.accent }} aria-hidden="true" />
-              <div>
-                <p className="text-sm font-extrabold text-mountain dark:text-white">{pm.name}</p>
-                <p className="text-[11px] text-ink-mute">{isNe ? pm.taglineNe : pm.taglineEn}</p>
-              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={pm.logoUrl} alt={pm.name} loading="lazy" className="max-h-8 w-auto max-w-[110px] object-contain" />
             </div>
           ))}
         </div>
