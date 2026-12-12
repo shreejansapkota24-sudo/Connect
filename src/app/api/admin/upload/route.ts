@@ -9,7 +9,7 @@ import { getCurrentUser, can } from "@/lib/auth";
 import { bucketDir, IMAGE_TYPES, resolveInside, safeName } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 600;
+export const maxDuration = 300;
 
 /**
  * Streaming upload for the CMS.
