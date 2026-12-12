@@ -172,7 +172,7 @@ function ExplainerSection({ ctx }: { ctx: Ctx }) {
             description: "Full narrated walkthrough explaining how travellers and verified local guides use Connect across Nepal.",
             thumbnailUrl: [`${base}${siteConfig.video.en.poster}`],
             uploadDate: "2026-12-12T00:00:00+05:45",
-            duration: "PT2M2S",
+            duration: "PT1M44S",
             contentUrl: `${base}${siteConfig.video.en.src}`,
           }}
         />
