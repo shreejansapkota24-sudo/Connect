@@ -79,3 +79,34 @@ export function NewsletterForm({ t, onDark = false }: { t: T; onDark?: boolean }
   const fields: FormField[] = [{ name: "email", label: t("common.newsletter.placeholder"), kind: "email", required: true, autoComplete: "email" }];
   return <LeadForm type="newsletter" fields={fields} compact onDark={onDark} msgs={{ ...msgs(t), submit: t("common.newsletter.button") }} />;
 }
+
+export function ReportProblemForm({ t, locale }: { t: T; locale: "en" | "ne" }) {
+  const isNe = locale === "ne";
+  const fields: FormField[] = [
+    { name: "name", label: t("form.name"), required: true, half: true, autoComplete: "name" },
+    { name: "email", label: t("form.email"), kind: "email", required: true, half: true, autoComplete: "email" },
+    {
+      name: "category",
+      label: isNe ? "समस्याको प्रकार" : "Issue type",
+      kind: "select",
+      required: true,
+      options: isNe
+        ? [
+            { value: "Safety incident", label: "सुरक्षा घटना" },
+            { value: "Guide conduct", label: "गाइडको आचरण" },
+            { value: "Payment or booking", label: "भुक्तानी वा बुकिङ" },
+            { value: "Suspicious profile", label: "शंकास्पद प्रोफाइल" },
+            { value: "Other", label: "अन्य" },
+          ]
+        : [
+            { value: "Safety incident", label: "Safety incident" },
+            { value: "Guide conduct", label: "Guide or traveller conduct" },
+            { value: "Payment or booking", label: "Payment or booking dispute" },
+            { value: "Suspicious profile", label: "Suspicious or fake profile" },
+            { value: "Other", label: "Other" },
+          ],
+    },
+    { name: "message", label: t("form.description"), kind: "textarea", required: true },
+  ];
+  return <LeadForm type="report" fields={fields} msgs={msgs(t)} />;
+}

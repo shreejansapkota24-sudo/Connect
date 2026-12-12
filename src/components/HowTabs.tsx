@@ -35,22 +35,24 @@ export function HowTabs({ tourist, guide, touristLabel, guideLabel }: { tourist:
       <div className="relative">
         {/* Horizontal connector line on desktop */}
         <div className="pointer-events-none absolute left-12 right-12 top-10 hidden h-0.5 bg-gradient-to-r from-brand/20 via-brand/45 to-brand/20 lg:block" aria-hidden="true" />
-        <ol id="how-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="relative grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {steps.map((s, i) => (
-            <li key={`${tab}-${i}`} className="group relative rounded-3xl border border-stone-200/80 bg-white p-6 pt-8 shadow-card transition-all duration-300 hover:-translate-y-1.5 hover:border-brand/30 hover:shadow-lift">
-              <div className="flex items-center justify-between">
-                <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-brand-deeper transition-all duration-300 group-hover:scale-105 group-hover:bg-brand group-hover:text-white">
-                  <Icon name={icons[i] ?? "check"} />
-                </span>
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-stone-900 text-xs font-extrabold text-white ring-4 ring-stone-100">
-                  0{i + 1}
-                </span>
-              </div>
-              <h3 className="mt-5 text-lg font-bold">{s.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-soft">{s.text}</p>
-            </li>
-          ))}
-        </ol>
+        <div id="how-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
+          <ol className="relative grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {steps.map((s, i) => (
+              <li key={`${tab}-${i}`} className="group relative rounded-3xl border border-stone-200/80 bg-white p-6 pt-8 shadow-card transition-all duration-300 hover:-translate-y-1.5 hover:border-brand/30 hover:shadow-lift dark:border-slate-800 dark:bg-[#101C30]">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-brand-deeper transition-all duration-300 group-hover:scale-105 group-hover:bg-brand group-hover:text-white">
+                    <Icon name={icons[i] ?? "check"} />
+                  </span>
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-mountain text-xs font-extrabold text-white ring-4 ring-stone-100 dark:ring-slate-800">
+                    0{i + 1}
+                  </span>
+                </div>
+                <h3 className="mt-5 text-lg font-bold">{s.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-soft">{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
-import { prisma } from "./db";
+import { hasDb, prisma } from "./db";
 import { CONTENT, type ContentKey } from "./content-defaults";
 import type { Locale } from "./i18n";
 
@@ -12,6 +12,7 @@ const loadBlocks = unstable_cache(async () => prisma.contentBlock.findMany({ sel
 });
 
 const getBlocks = cache(async () => {
+  if (!hasDb) return new Map<string, { key: string; en: string; ne: string }>();
   try {
     const rows = await loadBlocks();
     return new Map(rows.map((r) => [r.key, r]));

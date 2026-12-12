@@ -212,7 +212,7 @@ export function LiveChat({ locale, siteName, supportEmail, phone, responseTime, 
   }
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end">
+    <div className="fixed bottom-20 right-4 z-50 flex flex-col items-end lg:bottom-5 lg:right-5">
       {open && (
         <section
           aria-label={copy.title}
@@ -411,13 +411,24 @@ export function LiveChat({ locale, siteName, supportEmail, phone, responseTime, 
 
               {/* Direct live escalation channels */}
               <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-                <a
-                  href={`tel:${phone.replace(/[^+\d]/g, "")}`}
-                  className="flex items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-2.5 font-semibold text-stone-700 transition hover:border-brand hover:text-brand-deeper"
-                >
-                  <Icon name="phone" className="h-3.5 w-3.5 text-brand" />
-                  {copy.call}
-                </a>
+                {phone ? (
+                  <a
+                    href={`tel:${phone.replace(/[^+\d]/g, "")}`}
+                    className="flex items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-2.5 font-semibold text-stone-700 transition hover:border-brand hover:text-brand-deeper"
+                  >
+                    <Icon name="phone" className="h-3.5 w-3.5 text-brand" />
+                    {copy.call}
+                  </a>
+                ) : (
+                  <Link
+                    href={h("/contact")}
+                    onClick={() => setOpen(false)}
+                    className="flex items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-2.5 font-semibold text-stone-700 transition hover:border-brand hover:text-brand-deeper"
+                  >
+                    <Icon name="mail" className="h-3.5 w-3.5 text-brand" />
+                    {isNe ? "सम्पर्क पृष्ठ" : "Contact page"}
+                  </Link>
+                )}
                 {whatsapp ? (
                   <a
                     href={whatsapp}
@@ -428,7 +439,7 @@ export function LiveChat({ locale, siteName, supportEmail, phone, responseTime, 
                     <Icon name="chat" className="h-3.5 w-3.5" />
                     {copy.whatsapp}
                   </a>
-                ) : (
+                ) : supportEmail ? (
                   <a
                     href={`mailto:${supportEmail}`}
                     className="flex items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-2.5 font-semibold text-stone-700 transition hover:border-brand hover:text-brand-deeper"
@@ -436,6 +447,15 @@ export function LiveChat({ locale, siteName, supportEmail, phone, responseTime, 
                     <Icon name="mail" className="h-3.5 w-3.5 text-brand" />
                     {copy.emailBtn}
                   </a>
+                ) : (
+                  <Link
+                    href={h("/help")}
+                    onClick={() => setOpen(false)}
+                    className="flex items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-2.5 font-semibold text-stone-700 transition hover:border-brand hover:text-brand-deeper"
+                  >
+                    <Icon name="info" className="h-3.5 w-3.5 text-brand" />
+                    FAQ
+                  </Link>
                 )}
               </div>
             </div>

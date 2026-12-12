@@ -10,6 +10,8 @@ const securityHeaders = [
 const nextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  // Emit <title>, <meta description>, canonical & Open Graph tags synchronously in <head> for all bots, previews, and browsers.
+  htmlLimitedBots: /.*/,
   images: {
     formats: ["image/avif", "image/webp"],
     // Images uploaded through the CMS are served from /files/... on the same origin.

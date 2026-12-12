@@ -4,6 +4,7 @@ import { siteCtx } from "@/lib/site";
 import { simpleMeta } from "@/lib/seo";
 import { PageHero, SectionHead } from "@/components/PageHero";
 import { DownloadButtons } from "@/components/DownloadButtons";
+import { LazyExplainerVideo } from "@/components/DynamicHomeExtras";
 import { Icon } from "@/components/Icon";
 import type { ContentKey } from "@/lib/content-defaults";
 
@@ -16,6 +17,8 @@ export default async function HowItWorks({ params }: P) {
   if (!isLocale(locale)) notFound();
   const ctx = await siteCtx(locale);
   const { t, mode } = ctx;
+  const isNe = locale === "ne";
+
   const track = (p: "t" | "g", icons: string[], app: "user" | "guide", title: string) => (
     <div className="card !p-8 hover:!translate-y-0">
       <h2 className="text-2xl">{title}</h2>
@@ -34,14 +37,26 @@ export default async function HowItWorks({ params }: P) {
         ))}
       </ol>
       <div className="mt-8">
-        <DownloadButtons t={t} mode={mode} app={app} src={`how-${p}`} size="md" />
+        <DownloadButtons t={t} locale={locale} mode={mode} app={app} src={`how-${p}`} size="md" />
       </div>
     </div>
   );
+
   return (
     <>
       <PageHero title={t("how.title")} sub={t("how.sub")} />
-      <section className="section !pt-6">
+
+      <section className="section !pb-8 !pt-8">
+        <div className="wrap">
+          <SectionHead
+            eyebrow={isNe ? "६० सेकेन्ड भिडियो" : "60-Second Video"}
+            title={isNe ? "Connect कसरी काम गर्छ — भिडियो हेर्नुहोस्" : "Watch how Connect works"}
+          />
+          <LazyExplainerVideo locale={locale} />
+        </div>
+      </section>
+
+      <section className="section !pt-8">
         <div className="wrap grid gap-8 lg:grid-cols-2">
           {track("t", ["download", "search", "chat", "check"], "user", t("how.tourists"))}
           {track("g", ["download", "doc", "shield", "map"], "guide", t("how.guides"))}

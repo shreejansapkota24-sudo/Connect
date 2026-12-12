@@ -58,5 +58,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!(?:api|admin|files|dl|go|get|android|ios|_next|images|badges)(?:/|$)|.*\\..*).*)"],
+  matcher: ["/((?!(?:api|admin|files|dl|go|get|android|ios|_next|images|badges|video|screenshots|downloads|documents|opengraph-image|manifest\\.webmanifest)(?:/|$)|.*\\..*).*)"],
 };

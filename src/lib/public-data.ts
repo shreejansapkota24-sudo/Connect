@@ -1,36 +1,50 @@
-import { getDestinations, getFaqCategories, getSponsors, getTestimonials, type DestinationData, type FaqCategoryData, type TestimonialData } from "./data";
-import { SEED_DESTINATIONS, SEED_FAQ_CATEGORIES, SEED_FAQS } from "./seed-data";
+import { hasDb } from "./db";
+import { getDestinations, getFaqCategories, getPosts, getSponsors, getTestimonials, type DestinationData, type FaqCategoryData, type PostData, type TestimonialData } from "./data";
+import { SEED_FAQ_CATEGORIES, SEED_FAQS } from "./seed-data";
+import { getDestinationsWithCounts } from "@/data/destinations";
+import { STARTER_POSTS } from "@/data/blog";
 
-const fallbackDestinations: DestinationData[] = SEED_DESTINATIONS.map((d) => ({ id: d.slug, ...d, featured: true }));
+const fallbackDestinations: DestinationData[] = getDestinationsWithCounts().map((d) => ({
+  id: d.slug,
+  slug: d.slug,
+  nameEn: d.nameEn,
+  nameNe: d.nameNe,
+  descEn: d.descEn,
+  descNe: d.descNe,
+  imageUrl: d.imageUrl,
+  guidesCount: d.guidesCount,
+  featured: d.featured,
+}));
 
+/** Distinct beta sample personas (never reusing names from data/guides.ts or AppShowcase). */
 const fallbackTestimonials: TestimonialData[] = [
   {
     id: "t-1",
-    name: "Elena K.",
-    roleEn: "Trekker · Pokhara & Annapurna",
-    roleNe: "ट्रेकर · पोखरा र अन्नपूर्ण",
-    quoteEn: "Finding a verified local guide before landing in Kathmandu made our entire trek effortless. We planned the route in chat and agreed a fair price upfront.",
-    quoteNe: "काठमाडौँ पुग्नु अघि नै प्रमाणित स्थानीय गाइड भेट्टाउँदा हाम्रो सम्पूर्ण ट्रेक सहज भयो। च्याटमै मार्ग योजना र उचित मूल्य सहमति भयो।",
+    name: "Maya L.",
+    roleEn: "Sample feedback (beta) · Traveller",
+    roleNe: "नमुना प्रतिक्रिया (बेटा) · यात्रु",
+    quoteEn: "Comparing verified local guides and agreeing on an itinerary in-app before arriving in Kathmandu saves hours of guesswork.",
+    quoteNe: "काठमाडौँ पुग्नु अघि नै प्रमाणित स्थानीय गाइड तुलना गर्न र एपमै यात्रा योजना बनाउन पाउँदा धेरै समय बचत हुन्छ।",
     kind: "TOURIST",
     rating: 5,
   },
   {
     id: "t-2",
-    name: "Pemba Sherpa",
-    roleEn: "Licensed Trekking Guide · Khumbu",
-    roleNe: "इजाजतप्राप्त ट्रेकिङ गाइड · खुम्बु",
-    quoteEn: "Connect lets me set my own prices and talk directly with travellers. Having verified profiles gives both guests and guides real peace of mind.",
-    quoteNe: "Connect ले मलाई आफ्नै मूल्य तोक्न र यात्रुसँग सिधै कुरा गर्न दिन्छ। प्रमाणित प्रोफाइलले पाहुना र गाइड दुवैलाई ढुक्क बनाउँछ।",
+    name: "Suresh Rai",
+    roleEn: "Sample feedback (beta) · Licensed Guide",
+    roleNe: "नमुना प्रतिक्रिया (बेटा) · इजाजतप्राप्त गाइड",
+    quoteEn: "Setting my own rates and showing my official licence badge directly to travellers makes Connect feel fair for local guides.",
+    quoteNe: "आफ्नै मूल्य तोक्न र यात्रुलाई आधिकारिक इजाजतपत्र ब्याज देखाउन पाउँदा स्थानीय गाइडका लागि Connect निष्पक्ष लाग्छ।",
     kind: "GUIDE",
     rating: 5,
   },
   {
     id: "t-3",
-    name: "Aarav M.",
-    roleEn: "Heritage Traveller · Kathmandu & Chitwan",
-    roleNe: "सम्पदा यात्रु · काठमाडौँ र चितवन",
-    quoteEn: "Our local guide showed us hidden courtyards in Patan we would never have found on our own. Smooth booking and super helpful support.",
-    quoteNe: "हाम्रो स्थानीय गाइडले पाटनका यस्ता लुकेका चोकहरू देखाउनुभयो जुन हामी एक्लै कहिल्यै भेट्टाउने थिएनौं। सहज बुकिङ र उत्कृष्ट सहयोग।",
+    name: "Priya K.",
+    roleEn: "Sample feedback (beta) · Domestic Traveller",
+    roleNe: "नमुना प्रतिक्रिया (बेटा) · आन्तरिक यात्रु",
+    quoteEn: "Having Nepali and English support plus transparent trip estimates makes planning a weekend getaway in Pokhara straightforward.",
+    quoteNe: "नेपाली र अंग्रेजी दुवै भाषा र पारदर्शी खर्च अनुमानले पोखरा यात्रा योजना बनाउन सजिलो बनाउँछ।",
     kind: "TOURIST",
     rating: 5,
   },
@@ -41,16 +55,31 @@ const fallbackFaqs: FaqCategoryData[] = SEED_FAQ_CATEGORIES.map((c) => ({
   slug: c.slug,
   nameEn: c.nameEn,
   nameNe: c.nameNe,
-  faqs: SEED_FAQS.filter((f) => f.cat === c.slug).map((f, i) => ({ id: `${c.slug}-${i}`, categoryId: c.slug, questionEn: f.qEn, questionNe: f.qNe, answerEn: f.aEn, answerNe: f.aNe, featured: f.featured })),
+  faqs: SEED_FAQS.filter((f) => f.cat === c.slug).map((f, i) => ({
+    id: `${c.slug}-${i}`,
+    categoryId: c.slug,
+    questionEn: f.qEn,
+    questionNe: f.qNe,
+    answerEn: f.aEn,
+    answerNe: f.aNe,
+    featured: f.featured,
+  })),
 }));
 
-/** Public content lists. If the database is unreachable the site still renders with the starter content. */
+/** Public content lists. Falls back cleanly to central preview data when DB is offline or empty. */
 export async function loadPublic() {
+  if (!hasDb) return { destinations: fallbackDestinations, sponsors: [], testimonials: fallbackTestimonials, faqs: fallbackFaqs };
   const [destinations, sponsors, testimonials, faqs] = await Promise.all([
-    getDestinations().catch(() => fallbackDestinations),
+    getDestinations().then((r) => (r.length ? r : fallbackDestinations)).catch(() => fallbackDestinations),
     getSponsors().catch(() => []),
-    getTestimonials().catch(() => fallbackTestimonials),
-    getFaqCategories().catch(() => fallbackFaqs),
+    getTestimonials().then((r) => (r.length ? r : fallbackTestimonials)).catch(() => fallbackTestimonials),
+    getFaqCategories().then((r) => (r.length ? r : fallbackFaqs)).catch(() => fallbackFaqs),
   ]);
   return { destinations, sponsors, testimonials, faqs };
+}
+
+export async function loadBlogPosts(): Promise<PostData[]> {
+  if (!hasDb) return STARTER_POSTS;
+  const rows = await getPosts().catch(() => []);
+  return rows.length ? rows : STARTER_POSTS;
 }

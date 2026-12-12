@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { formatDate, href, isLocale, pick } from "@/lib/i18n";
 import { siteCtx } from "@/lib/site";
 import { simpleMeta } from "@/lib/seo";
-import { getPosts } from "@/lib/data";
+import { loadBlogPosts } from "@/lib/public-data";
 import { PageHero } from "@/components/PageHero";
 import { Photo } from "@/components/Photo";
 import { Reveal } from "@/components/Reveal";
@@ -16,7 +16,7 @@ export default async function BlogPage({ params }: P) {
   if (!isLocale(locale)) notFound();
   const ctx = await siteCtx(locale);
   const { t } = ctx;
-  const posts = await getPosts().catch(() => []);
+  const posts = await loadBlogPosts();
   return (
     <>
       <PageHero title={t("blog.title")} sub={t("blog.sub")} />

@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
-import { prisma } from "./db";
+import { hasDb, prisma } from "./db";
+import { siteConfig } from "@/config/site";
 
 export type SettingDef = {
   group: string;
@@ -26,31 +27,31 @@ export const SETTINGS = {
   ogImage: { group: "Brand", label: "Default share image (1200×630)", type: "image", def: "/images/hero.jpg" },
 
   // Contact
-  companyName: { group: "Contact & company", label: "Company / developer name", type: "text", def: "Connect Nepal Pvt. Ltd." },
-  contactEmail: { group: "Contact & company", label: "Public contact email", type: "email", def: "hello@connect.example" },
-  supportEmail: { group: "Contact & company", label: "Support email (shown to store reviewers)", type: "email", def: "support@connect.example" },
+  companyName: { group: "Contact & company", label: "Company / developer name", type: "text", def: siteConfig.legalName },
+  contactEmail: { group: "Contact & company", label: "Public contact email", type: "email", def: siteConfig.legal.email },
+  supportEmail: { group: "Contact & company", label: "Support email (shown to store reviewers)", type: "email", def: siteConfig.legal.supportEmail },
   notifyEmail: { group: "Contact & company", label: "Team notification email (form submissions go here)", type: "email", def: "" },
-  responseTime: { group: "Contact & company", label: "Support response time", type: "text", def: "24 hours" },
-  phone: { group: "Contact & company", label: "Phone", type: "text", def: "+977-1-0000000" },
-  address: { group: "Contact & company", label: "Address", type: "long", def: "Kathmandu, Nepal" },
-  whatsapp: { group: "Contact & company", label: "WhatsApp / Viber chat link", type: "url", def: "", help: "e.g. https://wa.me/97798XXXXXXXX" },
-  mapsEmbed: { group: "Contact & company", label: "Google Maps embed URL", type: "url", def: "https://www.google.com/maps?q=Kathmandu%2C%20Nepal&output=embed" },
+  responseTime: { group: "Contact & company", label: "Support response time", type: "text", def: siteConfig.legal.responseTimeEn },
+  phone: { group: "Contact & company", label: "Phone", type: "text", def: siteConfig.legal.phone },
+  address: { group: "Contact & company", label: "Address", type: "long", def: siteConfig.legal.addressEn },
+  whatsapp: { group: "Contact & company", label: "WhatsApp / Viber chat link", type: "url", def: siteConfig.legal.whatsappUrl, help: "e.g. https://wa.me/97798XXXXXXXX" },
+  mapsEmbed: { group: "Contact & company", label: "Google Maps embed URL", type: "url", def: siteConfig.legal.mapsEmbedUrl },
 
   // Social
-  facebook: { group: "Social links", label: "Facebook URL", type: "url", def: "" },
-  instagram: { group: "Social links", label: "Instagram URL", type: "url", def: "" },
-  tiktok: { group: "Social links", label: "TikTok URL", type: "url", def: "" },
-  youtube: { group: "Social links", label: "YouTube URL", type: "url", def: "" },
+  facebook: { group: "Social links", label: "Facebook URL", type: "url", def: siteConfig.socials.facebook },
+  instagram: { group: "Social links", label: "Instagram URL", type: "url", def: siteConfig.socials.instagram },
+  tiktok: { group: "Social links", label: "TikTok URL", type: "url", def: siteConfig.socials.tiktok },
+  youtube: { group: "Social links", label: "YouTube URL", type: "url", def: siteConfig.socials.youtube },
 
   // Stats
-  statGuides: { group: "Home page numbers", label: "Guides verified", type: "text", def: "120+" },
-  statDestinations: { group: "Home page numbers", label: "Destinations covered", type: "text", def: "25+" },
-  statTrips: { group: "Home page numbers", label: "Trips booked", type: "text", def: "1,500+" },
+  statGuides: { group: "Home page numbers", label: "Guides verified", type: "text", def: String(siteConfig.stats.verifiedGuides) },
+  statDestinations: { group: "Home page numbers", label: "Destinations covered", type: "text", def: String(siteConfig.stats.destinationsCovered) },
+  statTrips: { group: "Home page numbers", label: "Trips booked", type: "text", def: String(siteConfig.stats.tripsBooked) },
 
   // SEO + analytics
-  siteUrl: { group: "SEO & analytics", label: "Public site URL", type: "url", def: "", help: "Leave empty to use NEXT_PUBLIC_SITE_URL. Used for QR codes, sitemap and share cards." },
+  siteUrl: { group: "SEO & analytics", label: "Public site URL", type: "url", def: siteConfig.siteUrl, help: "Leave empty to use NEXT_PUBLIC_SITE_URL. Used for QR codes, sitemap and share cards." },
   seoDescription: { group: "SEO & analytics", label: "Default meta description", type: "long", def: "Connect is Nepal's tourism marketplace linking travellers with verified local guides." },
-  gaId: { group: "SEO & analytics", label: "Google Analytics ID (G-XXXXXXX)", type: "text", def: "", help: "Loaded only after the visitor accepts the cookie banner." },
+  gaId: { group: "SEO & analytics", label: "Google Analytics ID (G-XXXXXXX)", type: "text", def: siteConfig.analytics.gaId, help: "Loaded only after the visitor accepts the cookie banner." },
   metaPixelId: { group: "SEO & analytics", label: "Meta Pixel ID (optional)", type: "text", def: "" },
   newsletterEnabled: { group: "SEO & analytics", label: "Show footer newsletter sign-up", type: "bool", def: "true" },
 } as const satisfies Record<string, SettingDef>;
@@ -62,10 +63,12 @@ const loadRows = unstable_cache(async () => prisma.setting.findMany(), ["cms-set
 
 export const getSettings = cache(async (): Promise<Settings> => {
   let rows: { key: string; value: string }[] = [];
-  try {
-    rows = await loadRows();
-  } catch {
-    /* DB unavailable – use defaults */
+  if (hasDb) {
+    try {
+      rows = await loadRows();
+    } catch {
+      /* DB unavailable – use defaults */
+    }
   }
   const out = {} as Settings;
   for (const k of Object.keys(SETTINGS) as SettingKey[]) out[k] = SETTINGS[k].def;
@@ -74,7 +77,7 @@ export const getSettings = cache(async (): Promise<Settings> => {
 });
 
 export function siteUrl(s?: Settings): string {
-  const u = s?.siteUrl || process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const u = s?.siteUrl || siteConfig.siteUrl;
   return u.replace(/\/+$/, "");
 }
 
@@ -97,10 +100,12 @@ export type HomeSectionState = { id: string; visible: boolean };
 /** Section order/visibility is stored as JSON in the "homeSections" setting. */
 export async function getHomeSections(): Promise<HomeSectionState[]> {
   let raw = "";
-  try {
-    const rows = await loadRows();
-    raw = rows.find((r) => r.key === "homeSections")?.value ?? "";
-  } catch {}
+  if (hasDb) {
+    try {
+      const rows = await loadRows();
+      raw = rows.find((r) => r.key === "homeSections")?.value ?? "";
+    } catch {}
+  }
   let saved: HomeSectionState[] = [];
   try {
     saved = raw ? JSON.parse(raw) : [];

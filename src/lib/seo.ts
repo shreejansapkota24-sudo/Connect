@@ -18,7 +18,7 @@ export function pageMeta(ctx: Ctx, opts: { path: string; title?: string; descrip
   const { locale, settings, base } = ctx;
   const url = `${base}${href(locale, opts.path)}`;
   const description = opts.description || settings.seoDescription;
-  const imgRaw = opts.image || settings.ogImage;
+  const imgRaw = opts.image || "/opengraph-image";
   const image = imgRaw.startsWith("http") ? imgRaw : `${base}${imgRaw}`;
   const title = opts.title ? (opts.absoluteTitle ? { absolute: opts.title } : opts.title) : undefined;
   const ogTitle = opts.title ? (opts.absoluteTitle ? opts.title : `${opts.title} | ${settings.siteName}`) : settings.siteName;

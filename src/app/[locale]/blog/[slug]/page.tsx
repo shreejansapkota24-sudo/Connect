@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { formatDate, href, isLocale, pick } from "@/lib/i18n";
 import { siteCtx } from "@/lib/site";
 import { pageMeta } from "@/lib/seo";
-import { getPosts } from "@/lib/data";
+import { loadBlogPosts } from "@/lib/public-data";
 import { PageHero } from "@/components/PageHero";
 import { Photo } from "@/components/Photo";
 import { Markdown } from "@/components/Markdown";
@@ -14,7 +14,7 @@ import { JsonLd } from "@/components/JsonLd";
 type P = { params: Promise<{ locale: string; slug: string }> };
 
 async function find(slug: string) {
-  return (await getPosts().catch(() => [])).find((p) => p.slug === slug);
+  return (await loadBlogPosts()).find((p) => p.slug === slug);
 }
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
