@@ -81,8 +81,10 @@ export function ExplainerVideo({ locale }: { locale: Locale }) {
               <span className="inline-flex h-18 w-18 items-center justify-center rounded-full bg-brand p-5 text-white shadow-[0_0_0_8px_rgba(242,84,0,0.28)] transition duration-300 group-hover:scale-105 sm:h-20 sm:w-20">
                 <Icon name="play" className="ml-1 h-8 w-8 fill-current" />
               </span>
-              <span className="mt-4 rounded-full bg-black/60 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur-md sm:text-sm">
-                {videoLang === "ne" ? "नेपाली अडियोसहित प्ले गर्नुहोस् (६० सेकेन्ड)" : "Play with English voiceover (60s)"}
+              <span className="mt-4 rounded-full bg-black/65 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur-md sm:text-sm">
+                {videoLang === "ne"
+                  ? `नेपाली अडियोसहित प्ले गर्नुहोस् (${active.durationLabel})`
+                  : `Play with English narration (${active.durationLabel})`}
               </span>
             </div>
           </button>

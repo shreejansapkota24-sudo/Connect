@@ -194,7 +194,7 @@ export const siteConfig = {
   ] satisfies PaymentMethodConfig[],
 
   /**
-   * "Introducing Connect" 60-second narrated explainer videos (English & Nepali with voiceover + soft music).
+   * "Introducing Connect" audio-synced narrated explainer videos (English & Nepali with neural voiceover + background music).
    * To swap in filmed videos later, replace `en.src` / `ne.src` (or paste `youtubeUrl`) and set `comingSoon: false`.
    */
   video: {
@@ -202,19 +202,23 @@ export const siteConfig = {
     en: {
       src: process.env.NEXT_PUBLIC_VIDEO_EN_SRC || "/video/introducing-connect-en.mp4",
       poster: "/video/poster-en.jpg",
+      durationSeconds: 122,
+      durationLabel: "2:02",
     },
     ne: {
       src: process.env.NEXT_PUBLIC_VIDEO_NE_SRC || "/video/introducing-connect-ne.mp4",
       poster: "/video/poster-ne.jpg",
+      durationSeconds: 148,
+      durationLabel: "२:२८",
     },
     youtubeUrl: process.env.NEXT_PUBLIC_VIDEO_YOUTUBE_URL || "",
     poster: "/video/poster-en.jpg",
     captionsEn: "/video/captions.en.vtt",
     captionsNe: "/video/captions.ne.vtt",
-    durationSeconds: 60,
+    durationSeconds: 122,
     comingSoon: true,
-    badgeEn: "Full filmed launch video coming soon – stay tuned",
-    badgeNe: "पूर्ण छायाङ्कित लन्च भिडियो छिट्टै आउँदैछ – सँगै रहनुहोस्",
+    badgeEn: "Stay tuned! Our app is coming soon — we're working hard to bring you an amazing experience.",
+    badgeNe: "सँगै रहनुहोला! हाम्रो एप छिट्टै आउँदैछ — उत्कृष्ट अनुभव दिन हामी निरन्तर मिहिनेत गरिरहेका छौं।",
   },
 
   /** Static approximate exchange rates (base = NPR) for transparent trip/guide estimates. */

@@ -19,25 +19,25 @@ export function AppShowcase({ locale }: { locale: Locale }) {
         <div className="lg:col-span-6">
           <span className="eyebrow">
             <Icon name="smartphone" className="h-3.5 w-3.5" />
-            {isNe ? "एप भित्रको झलक (पूर्वावलोकन)" : "Inside the Connect Apps (Preview)"}
+            {isNe ? "एपको झलक" : "App Preview"}
           </span>
           <h3 className="mt-4 text-2xl font-extrabold tracking-tight sm:text-3xl">
             {view === "user"
               ? isNe
-                ? "प्रमाणित गाइड खोज्नुहोस्, च्याट र मोलमोलाइ गर्नुहोस्"
-                : "Browse verified guides, chat directly, and agree a fair price"
+                ? "प्रमाणित गाइड छान्नुहोस्, सिधै कुरा गर्नुहोस्"
+                : "Pick a verified guide, chat, and agree your price"
               : isNe
-                ? "आफ्नो टुर प्रकाशित गर्नुहोस् र आफ्नै समयतालिकामा कमाउनुहोस्"
-                : "Publish tours, negotiate directly, and manage bookings in one place"}
+                ? "आफ्नै टुर राख्नुहोस्, आफ्नै समयमा कमाउनुहोस्"
+                : "Publish your tours and manage bookings in one app"}
           </h3>
           <p className="mt-3 text-base leading-relaxed text-ink-soft">
             {view === "user"
               ? isNe
-                ? "हरेक गाइडको परिचय र इजाजतपत्र जाँचिएको हुन्छ। व्यक्तिगत फोन नम्बर नदिई एपमै यात्रा योजना बनाउनुहोस्।"
-                : "Every guide profile shows verified ID status, spoken languages, and traveller reviews. Keep your itinerary and payment record inside Connect."
+                ? "हरेक गाइडको परिचयपत्र र इजाजतपत्र हाम्रो टोलीले जाँचेको हुन्छ। व्यक्तिगत फोन नम्बर नदिई एपभित्रै यात्रा तय गर्नुहोस्।"
+                : "See verified ID status, spoken languages, and real traveller reviews on every profile — and keep your route and booking record right inside Connect."
               : isNe
-                ? "गाइड खाता एडमिनबाट स्वीकृत भएपछि तपाईंले आफ्नै मूल्यमा टुर बनाउन र नेपालभरका यात्रुसँग जोडिन सक्नुहुन्छ।"
-                : "Once your guide documents are approved by our team, list tours at your own rates and receive direct booking enquiries from travellers."}
+                ? "टोलीबाट कागजात प्रमाणित भएपछि आफ्नै मूल्य तोकेर टुर राख्नुहोस् र नेपालभरका यात्रुसँग सिधै जोडिनुहोस्।"
+                : "Once your ID and guide licence are verified by our team, set your own daily rates and reply to direct booking enquiries from travellers."}
           </p>
 
           <div className="mt-6 inline-flex rounded-full border border-stone-200 bg-white p-1 shadow-sm dark:border-slate-700 dark:bg-slate-900">

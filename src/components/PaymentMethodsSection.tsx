@@ -15,12 +15,12 @@ export function PaymentMethodsSection({ locale }: { locale: Locale }) {
       <div className="wrap">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-ink-mute">
-            {isNe ? "स्वीकार गरिने भुक्तानी (एप भित्र)" : "Accepted Payments (In-App)"}
+            {isNe ? "स्वीकार गरिने भुक्तानी · एपभित्र" : "Accepted Payments · In-App"}
           </p>
           <p className="mt-2 text-sm text-ink-soft">
             {isNe
-              ? "सबै बुकिङ र भुक्तानी Connect मोबाइल एप भित्रै सुरक्षित रूपमा सम्पन्न हुन्छन्।"
-              : "All bookings and payments are handled securely inside the Connect mobile app."}
+              ? "सबै बुकिङ र भुक्तानी कनेक्ट मोबाइल एपभित्रै सुरक्षित रूपमा गरिन्छ।"
+              : "Every booking and payment happens securely inside the Connect mobile app."}
           </p>
         </div>
 

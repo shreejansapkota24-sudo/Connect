@@ -102,9 +102,9 @@ function Stats({ ctx }: { ctx: Ctx }) {
 
   if (!siteConfig.stats.showStats) {
     const promises = [
-      { i: "shield", title: isNe ? "प्रमाणित स्थानीय गाइड" : "Manually Verified Guides", sub: isNe ? "परिचय र इजाजतपत्र जाँच" : "ID & licence checked by our team" },
-      { i: "tag", title: isNe ? "सिधा मूल्य सहमति" : "Direct Fair Pricing", sub: isNe ? "एपमै गाइडसँग मोलमोलाइ" : "Negotiate directly inside the app" },
-      { i: "lock", title: isNe ? "एप भित्रै सुरक्षित बुकिङ" : "Book Securely in the App", sub: isNe ? "स्थानीय वालेट र कार्ड" : "Local wallets & international cards" },
+      { i: "shield", title: isNe ? "प्रमाणित स्थानीय गाइड" : "Verified Local Guides", sub: isNe ? "परिचय र इजाजतपत्र प्रत्यक्ष जाँच" : "ID & licence checked by our team" },
+      { i: "tag", title: isNe ? "स्पष्ट र उचित मूल्य" : "Direct, Fair Pricing", sub: isNe ? "बिचौलिया बिना सिधै सहमति" : "Agree your rate directly in-app" },
+      { i: "lock", title: isNe ? "एपभित्रै सुरक्षित बुकिङ" : "Safe In-App Booking", sub: isNe ? "इ-सेवा, खल्ती, फोनपे र कार्ड" : "Nepali wallets & global cards" },
     ];
     return (
       <section className="wrap relative z-10 -mt-2 sm:-mt-4">
@@ -156,11 +156,11 @@ function ExplainerSection({ ctx }: { ctx: Ctx }) {
     <section className="section" id="introducing-connect">
       <div className="wrap">
         <SectionHead
-          title={isNe ? "Connect परिचय भिडियो" : "Introducing Connect"}
+          title={isNe ? "कनेक्ट चिन्नुहोस्" : "Meet Connect"}
           sub={
             isNe
-              ? "६० सेकेन्डमा यात्रु र गाइड दुवैका लागि Connect कसरी काम गर्छ हेर्नुहोस् (अंग्रेजी र नेपाली अडियोसहित)।"
-              : "Watch how Connect works for travellers and local guides in 60 seconds — available in English and Nepali."
+              ? "यात्रु र स्थानीय गाइड दुवैका लागि कनेक्ट कसरी चल्छ, अंग्रेजी वा नेपाली अडियोसहित हेर्नुहोस्।"
+              : "See how Connect works for travellers and local guides — narrated in English and Nepali."
           }
         />
         <LazyExplainerVideo locale={locale} />
@@ -168,11 +168,11 @@ function ExplainerSection({ ctx }: { ctx: Ctx }) {
           data={{
             "@context": "https://schema.org",
             "@type": "VideoObject",
-            name: "Introducing Connect — Nepal's Marketplace for Verified Local Guides",
-            description: "60-second narrated walkthrough explaining how travellers and verified local guides use Connect across Nepal.",
+            name: "Meet Connect — Travel Nepal with Verified Local Guides",
+            description: "Full narrated walkthrough explaining how travellers and verified local guides use Connect across Nepal.",
             thumbnailUrl: [`${base}${siteConfig.video.en.poster}`],
             uploadDate: "2026-12-12T00:00:00+05:45",
-            duration: "PT1M",
+            duration: "PT2M2S",
             contentUrl: `${base}${siteConfig.video.en.src}`,
           }}
         />
