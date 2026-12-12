@@ -1,0 +1,238 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  EDITOR
+  RELEASE_MANAGER
+}
+
+enum Platform {
+  ANDROID
+  IOS
+}
+
+enum LeadType {
+  CONTACT
+  BETA_FEEDBACK
+  GUIDE_PREREG
+  SPONSOR
+  NEWSLETTER
+  DELETE_ACCOUNT
+  IOS_INVITE
+}
+
+/// Website CMS users (separate from the Connect Admin app panel)
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  name         String
+  passwordHash String
+  role         Role          @default(EDITOR)
+  active       Boolean       @default(true)
+  totpSecret   String? // set when the user has enabled optional 2FA
+  createdAt    DateTime      @default(now())
+  lastLoginAt  DateTime?
+  logs         ActivityLog[]
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  userEmail String
+  action    String
+  entity    String
+  detail    String   @default("")
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+}
+
+/// Key/value site settings (distribution mode, contact details, brand colour, ...)
+model Setting {
+  key   String @id
+  value String
+}
+
+/// Editable copy. Anything not stored here falls back to the default in src/lib/content-defaults.ts
+model ContentBlock {
+  key       String   @id
+  en        String   @default("")
+  ne        String   @default("")
+  updatedAt DateTime @updatedAt
+}
+
+/// One row per product: Connect User / Connect Guide
+model App {
+  id             String   @id @default(cuid())
+  slug           String   @unique // "user" | "guide"
+  nameEn         String
+  nameNe         String
+  descEn         String
+  descNe         String
+  iconUrl        String   @default("")
+  screenshots    String   @default("") // one URL per line
+  minAndroid     String   @default("Android 8.0+")
+  minIos         String   @default("iOS 15+")
+  playStoreUrl   String   @default("")
+  appStoreUrl    String   @default("")
+  testflightUrl  String   @default("")
+  sortOrder      Int      @default(0)
+  builds         Build[]
+}
+
+model Build {
+  id           String   @id @default(cuid())
+  appId        String
+  platform     Platform
+  version      String
+  buildNumber  String
+  notesEn      String   @default("")
+  notesNe      String   @default("")
+  knownIssues  String   @default("")
+  mandatory    Boolean  @default(false)
+  published    Boolean  @default(false)
+  isLatest     Boolean  @default(false)
+  /// stored file name inside UPLOAD_DIR/builds (null when using an external link)
+  filePath     String?
+  fileName     String?
+  externalUrl  String   @default("")
+  sizeBytes    BigInt   @default(0)
+  sha256       String   @default("")
+  downloads    Int      @default(0)
+  releasedAt   DateTime @default(now())
+  createdAt    DateTime @default(now())
+  app          App      @relation(fields: [appId], references: [id], onDelete: Cascade)
+
+  @@index([appId, platform, isLatest])
+}
+
+model Destination {
+  id          String  @id @default(cuid())
+  slug        String  @unique
+  nameEn      String
+  nameNe      String
+  descEn      String  @default("")
+  descNe      String  @default("")
+  imageUrl    String  @default("")
+  guidesCount Int     @default(0)
+  sortOrder   Int     @default(0)
+  featured    Boolean @default(true)
+  published   Boolean @default(true)
+}
+
+model Sponsor {
+  id        String    @id @default(cuid())
+  name      String
+  logoUrl   String    @default("")
+  bannerUrl String    @default("")
+  link      String    @default("")
+  startDate DateTime?
+  endDate   DateTime?
+  active    Boolean   @default(true)
+  sortOrder Int       @default(0)
+}
+
+model FaqCategory {
+  id        String @id @default(cuid())
+  slug      String @unique
+  nameEn    String
+  nameNe    String
+  sortOrder Int    @default(0)
+  faqs      Faq[]
+}
+
+model Faq {
+  id           String      @id @default(cuid())
+  categoryId   String
+  questionEn   String
+  questionNe   String
+  answerEn     String
+  answerNe     String
+  sortOrder    Int         @default(0)
+  featured     Boolean     @default(false) // shown in the home page FAQ teaser
+  published    Boolean     @default(true)
+  category     FaqCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+}
+
+model Post {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  titleEn     String
+  titleNe     String   @default("")
+  excerptEn   String   @default("")
+  excerptNe   String   @default("")
+  bodyEn      String   @default("")
+  bodyNe      String   @default("")
+  imageUrl    String   @default("")
+  category    String   @default("News")
+  publishedAt DateTime @default(now())
+  published   Boolean  @default(false)
+}
+
+model Testimonial {
+  id        String  @id @default(cuid())
+  name      String
+  roleEn    String  @default("")
+  roleNe    String  @default("")
+  quoteEn   String
+  quoteNe   String
+  kind      String  @default("TOURIST") // TOURIST | GUIDE
+  rating    Int     @default(5)
+  sortOrder Int     @default(0)
+  active    Boolean @default(true)
+}
+
+/// Every form submission: contact, beta feedback, guide pre-registration, sponsor enquiry, newsletter, ...
+model Lead {
+  id        String   @id @default(cuid())
+  type      LeadType
+  name      String   @default("")
+  email     String   @default("")
+  phone     String   @default("")
+  message   String   @default("")
+  data      String   @default("{}") // extra fields as JSON
+  fileUrl   String   @default("")
+  handled   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([type, createdAt])
+}
+
+/// Terms, Privacy, Delete-account text
+model LegalPage {
+  slug      String   @id // terms | privacy | delete-account
+  titleEn   String
+  titleNe   String
+  bodyEn    String
+  bodyNe    String
+  updatedOn DateTime @default(now()) // shown as "Last updated"
+}
+
+model Redirect {
+  id        String  @id @default(cuid())
+  fromPath  String  @unique
+  toPath    String
+  permanent Boolean @default(true)
+  active    Boolean @default(true)
+}
+
+/// Lightweight first-party analytics: downloads (per app/platform/button), QR scans, form submissions
+model Event {
+  id        String   @id @default(cuid())
+  type      String // download | qr_scan | form | click
+  app       String   @default("")
+  platform  String   @default("")
+  label     String   @default("")
+  mode      String   @default("")
+  createdAt DateTime @default(now())
+
+  @@index([type, createdAt])
+}

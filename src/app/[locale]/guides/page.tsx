@@ -1,0 +1,117 @@
+import { notFound } from "next/navigation";
+import { isLocale, pick } from "@/lib/i18n";
+import { siteCtx } from "@/lib/site";
+import { simpleMeta } from "@/lib/seo";
+import { loadPublic } from "@/lib/public-data";
+import type { ContentKey } from "@/lib/content-defaults";
+import { PageHero, SectionHead } from "@/components/PageHero";
+import { DownloadButtons } from "@/components/DownloadButtons";
+import { GuidePreregForm } from "@/components/forms";
+import { FaqList } from "@/components/home";
+import { Icon, IconBubble } from "@/components/Icon";
+import { Reveal } from "@/components/Reveal";
+import { Photo } from "@/components/Photo";
+
+type P = { params: Promise<{ locale: string }> };
+export const generateMetadata = simpleMeta("/guides", "guides.title", "guides.sub");
+const k = (s: string) => s as ContentKey;
+
+export default async function GuidesPage({ params }: P) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const [ctx, data] = await Promise.all([siteCtx(locale), loadPublic()]);
+  const { t, mode } = ctx;
+  const guideFaqs = data.faqs.find((c) => c.slug === "guides")?.faqs ?? [];
+  const icons = ["tag", "users", "chat", "lock"];
+
+  return (
+    <>
+      <section className="relative overflow-hidden bg-gradient-to-b from-brand-soft to-white">
+        <div className="wrap grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-2">
+          <div>
+            <span className="eyebrow mb-4">{t("common.nav.guides")}</span>
+            <h1 className="h1">{t("guides.title")}</h1>
+            <p className="lead mt-5 max-w-xl">{t("guides.sub")}</p>
+            <div className="mt-8">
+              <DownloadButtons t={t} mode={mode} app="guide" src="guides-hero" showBetaNote />
+            </div>
+          </div>
+          <div className="relative aspect-[4/3] overflow-hidden rounded-4xl shadow-lift">
+            <Photo src={t("home.guide.image")} alt="" priority />
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap">
+          <SectionHead title={t("guides.benefits")} />
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {icons.map((ic, i) => (
+              <Reveal key={ic} delay={i * 60} className="card">
+                <IconBubble name={ic} />
+                <h3 className="mt-4 text-lg font-bold">{t(k(`guides.b.${i + 1}.title`))}</h3>
+                <p className="mt-2 text-ink-soft">{t(k(`guides.b.${i + 1}.text`))}</p>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section bg-slate-50">
+        <div className="wrap grid gap-8 lg:grid-cols-2">
+          <div className="card !p-8 hover:!translate-y-0">
+            <h2 className="text-2xl">{t("guides.earn.title")}</h2>
+            <p className="mt-3 text-ink-soft">{t("guides.earn.text")}</p>
+          </div>
+          <div className="card !p-8 hover:!translate-y-0">
+            <h2 className="text-2xl">{t("guides.req.title")}</h2>
+            <ul className="mt-4 space-y-3">
+              {[1, 2, 3, 4].map((n) => (
+                <li key={n} className="flex gap-3">
+                  <Icon name="check" className="mt-0.5 h-5 w-5 shrink-0 text-brand" strokeWidth={2.6} />
+                  {t(k(`guides.req.${n}`))}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-5 rounded-2xl bg-brand-soft p-4 text-sm font-semibold text-brand-deeper">{t("guides.req.note")}</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap">
+          <SectionHead title={t("guides.steps.title")} />
+          <ol className="grid gap-4 md:grid-cols-5">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <li key={n} className="relative rounded-3xl bg-white p-5 text-center shadow-card">
+                <span className="mx-auto inline-flex h-11 w-11 items-center justify-center rounded-full bg-brand text-lg font-extrabold text-white">{n}</span>
+                <p className="mt-3 font-bold">{t(k(`guides.step.${n}`))}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-10 flex justify-center">
+            <DownloadButtons t={t} mode={mode} app="guide" src="guides-steps" align="center" />
+          </div>
+        </div>
+      </section>
+
+      <section className="section bg-brand-soft" id="pre-register">
+        <div className="wrap max-w-3xl">
+          <SectionHead title={t("guides.prereg.title")} sub={t("guides.prereg.sub")} />
+          <div className="card !p-8 hover:!translate-y-0">
+            <GuidePreregForm t={t} />
+          </div>
+        </div>
+      </section>
+
+      {guideFaqs.length > 0 && (
+        <section className="section">
+          <div className="wrap max-w-3xl">
+            <SectionHead title={t("guides.faq")} />
+            <FaqList ctx={ctx} items={guideFaqs.map((f) => ({ id: f.id, q: pick(locale, f.questionEn, f.questionNe), a: pick(locale, f.answerEn, f.answerNe) }))} />
+          </div>
+        </section>
+      )}
+    </>
+  );
+}

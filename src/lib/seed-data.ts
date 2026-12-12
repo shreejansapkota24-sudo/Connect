@@ -1,0 +1,215 @@
+/**
+ * Starter content used by `npm run db:seed` and as a safety-net fallback if the database is unreachable.
+ * Everything here is editable later in the admin panel.
+ */
+
+export const SEED_DESTINATIONS = [
+  { slug: "kathmandu", nameEn: "Kathmandu", nameNe: "काठमाडौँ", descEn: "Ancient temples, living heritage and the vibrant heart of Nepal.", descNe: "प्राचीन मन्दिर, जीवित सम्पदा र नेपालको जीवन्त केन्द्र।", imageUrl: "/images/kathmandu.jpg", guidesCount: 42, sortOrder: 1 },
+  { slug: "pokhara", nameEn: "Pokhara", nameNe: "पोखरा", descEn: "Lakeside calm beneath the Annapurna range – the gateway to treks and adventure.", descNe: "अन्नपूर्ण पर्वतमाला मुनिको तालको शान्ति – ट्रेक र साहसिक यात्राको प्रवेशद्वार।", imageUrl: "/images/pokhara.jpg", guidesCount: 34, sortOrder: 2 },
+  { slug: "chitwan", nameEn: "Chitwan", nameNe: "चितवन", descEn: "Jungle safaris, one-horned rhinos and Tharu culture in the Terai.", descNe: "तराईमा जंगल सफारी, एकसिंगे गैंडा र थारु संस्कृति।", imageUrl: "/images/chitwan.jpg", guidesCount: 18, sortOrder: 3 },
+  { slug: "everest-region", nameEn: "Everest Region", nameNe: "सगरमाथा क्षेत्र", descEn: "Sherpa villages and the world's highest peaks on the classic Khumbu trails.", descNe: "खुम्बुका परम्परागत बाटोमा शेर्पा गाउँ र विश्वका अग्ला हिमशिखर।", imageUrl: "/images/everest.jpg", guidesCount: 28, sortOrder: 4 },
+  { slug: "annapurna", nameEn: "Annapurna", nameNe: "अन्नपूर्ण", descEn: "Diverse landscapes from subtropical forest to high alpine passes.", descNe: "उपोष्णकटिबन्धीय जंगलदेखि उच्च हिमाली भञ्ज्याङसम्मका विविध दृश्य।", imageUrl: "", guidesCount: 22, sortOrder: 5 },
+  { slug: "lumbini", nameEn: "Lumbini", nameNe: "लुम्बिनी", descEn: "The birthplace of Buddha – a peaceful pilgrimage and heritage site.", descNe: "बुद्धको जन्मस्थल – शान्त तीर्थस्थल र सम्पदा क्षेत्र।", imageUrl: "", guidesCount: 14, sortOrder: 6 },
+];
+
+export const SEED_FAQ_CATEGORIES = [
+  { slug: "general", nameEn: "General", nameNe: "सामान्य", sortOrder: 1 },
+  { slug: "tourists", nameEn: "For tourists", nameNe: "पर्यटकका लागि", sortOrder: 2 },
+  { slug: "guides", nameEn: "For guides", nameNe: "गाइडका लागि", sortOrder: 3 },
+  { slug: "beta", nameEn: "Beta testing", nameNe: "बेटा परीक्षण", sortOrder: 4 },
+];
+
+export const SEED_FAQS = [
+  { cat: "general", featured: true, qEn: "What is Connect?", qNe: "Connect के हो?", aEn: "Connect is a Nepal-focused tourism marketplace that links travellers with verified local guides. You can find guides, chat, negotiate a price and book – all in the app.", aNe: "Connect नेपालमा केन्द्रित पर्यटन बजार हो जसले यात्रुलाई प्रमाणित स्थानीय गाइडसँग जोड्छ। तपाईं एपमै गाइड खोज्न, च्याट गर्न, मूल्य मोलमोलाइ गर्न र बुक गर्न सक्नुहुन्छ।" },
+  { cat: "general", featured: true, qEn: "Which phones does Connect support?", qNe: "Connect कुन फोनमा चल्छ?", aEn: "Connect is available for Android and iPhone. The exact minimum versions are listed on the Download page.", aNe: "Connect एन्ड्रोइड र आइफोन दुवैका लागि उपलब्ध छ। न्यूनतम संस्करण डाउनलोड पृष्ठमा उल्लेख छ।" },
+  { cat: "general", featured: false, qEn: "Which languages are supported?", qNe: "कुन भाषा समर्थित छन्?", aEn: "The apps and this website are available in English and Nepali.", aNe: "एप र यो वेबसाइट अंग्रेजी र नेपाली भाषामा उपलब्ध छन्।" },
+  { cat: "tourists", featured: true, qEn: "How do I book a guide?", qNe: "गाइड कसरी बुक गर्ने?", aEn: "Search for a guide or tour in the app, chat to agree the details and price, then confirm your booking inside the app.", aNe: "एपमा गाइड वा टुर खोज्नुहोस्, च्याटमा विवरण र मूल्य सहमति गर्नुहोस् र एपमै बुकिङ पक्का गर्नुहोस्।" },
+  { cat: "tourists", featured: true, qEn: "Are the guides verified?", qNe: "गाइडहरू प्रमाणित छन्?", aEn: "Yes. Guides submit identity and licence documents and an admin approves each account before the guide can create tours.", aNe: "हो। गाइडले परिचय र इजाजतपत्र कागजात पेश गर्छन् र टुर बनाउन अघि एडमिनले हरेक खाता स्वीकृत गर्छ।" },
+  { cat: "tourists", featured: true, qEn: "Can I negotiate the price?", qNe: "के म मूल्य मोलमोलाइ गर्न सक्छु?", aEn: "Yes. You can chat with the guide and agree a price that works for both of you before booking.", aNe: "सक्नुहुन्छ। बुक गर्नु अघि गाइडसँग च्याट गरी दुवैलाई मान्य हुने मूल्यमा सहमति गर्न सकिन्छ।" },
+  { cat: "tourists", featured: false, qEn: "What if something goes wrong on my trip?", qNe: "यात्रामा केही गडबड भए के गर्ने?", aEn: "Use the report option in the app or contact support. We review every report and can suspend accounts that break our rules.", aNe: "एपको रिपोर्ट विकल्प प्रयोग गर्नुहोस् वा सहयोग टोलीलाई सम्पर्क गर्नुहोस्। हामी हरेक रिपोर्ट समीक्षा गर्छौं र नियम तोड्ने खाता निलम्बन गर्न सक्छौं।" },
+  { cat: "guides", featured: true, qEn: "How do I become a guide?", qNe: "गाइड कसरी बन्ने?", aEn: "Download Connect Guide, register, submit your documents and wait for approval. Once approved you can create tours.", aNe: "Connect Guide डाउनलोड गर्नुहोस्, दर्ता गर्नुहोस्, कागजात पेश गर्नुहोस् र स्वीकृतिको पर्खाइ गर्नुहोस्। स्वीकृत भएपछि टुर बनाउन सकिन्छ।" },
+  { cat: "guides", featured: false, qEn: "Which documents do I need?", qNe: "कुन कागजात चाहिन्छ?", aEn: "A government-issued ID, your guide licence where applicable, and a clear profile photo. The app lists exactly what is required.", aNe: "सरकारी परिचयपत्र, लागू हुने भए गाइड इजाजतपत्र र स्पष्ट प्रोफाइल फोटो। एपमा ठ्याक्कै के चाहिन्छ भनी देखाइएको हुन्छ।" },
+  { cat: "guides", featured: false, qEn: "Can I set my own prices?", qNe: "के म आफ्नै मूल्य तोक्न सक्छु?", aEn: "Yes. You set your tour prices and can negotiate with travellers in chat.", aNe: "सक्नुहुन्छ। तपाईं आफ्नो टुरको मूल्य तोक्नुहुन्छ र च्याटमा यात्रुसँग मोलमोलाइ गर्न सक्नुहुन्छ।" },
+  { cat: "guides", featured: false, qEn: "Why can't I use the Guide app yet?", qNe: "मैले किन अझै Guide एप प्रयोग गर्न सक्दिनँ?", aEn: "The Guide app can only be used after an admin approves your account. Approval time depends on how quickly you submit complete documents.", aNe: "एडमिनले खाता स्वीकृत गरेपछि मात्र Guide एप प्रयोग गर्न मिल्छ। स्वीकृतिको समय तपाईंले पूर्ण कागजात कति चाँडो दिनुहुन्छ भन्नेमा भर पर्छ।" },
+  { cat: "beta", featured: false, qEn: "How do I install the Android beta?", qNe: "एन्ड्रोइड बेटा कसरी इन्स्टल गर्ने?", aEn: "Open the Beta page on your phone, tap Download APK (Beta), open the file and allow “Install unknown apps” when asked. Step-by-step instructions are on the Beta page.", aNe: "फोनमा बेटा पृष्ठ खोल्नुहोस्, APK डाउनलोड (बेटा) ट्याप गर्नुहोस्, फाइल खोल्नुहोस् र सोधिएमा “Install unknown apps” अनुमति दिनुहोस्। चरणबद्ध निर्देशन बेटा पृष्ठमा छ।" },
+  { cat: "beta", featured: false, qEn: "How do I join the iOS beta?", qNe: "iOS बेटामा कसरी सहभागी हुने?", aEn: "Install TestFlight from the App Store, then open our TestFlight invitation link or request an invite from the Beta page.", aNe: "App Store बाट TestFlight इन्स्टल गर्नुहोस्, त्यसपछि हाम्रो TestFlight निमन्त्रणा लिङ्क खोल्नुहोस् वा बेटा पृष्ठबाट निमन्त्रणा अनुरोध गर्नुहोस्।" },
+];
+
+export const SEED_TESTIMONIALS = [
+  { name: "Sample traveller", roleEn: "Tourist", roleNe: "पर्यटक", quoteEn: "Replace this with a real review from a Connect traveller.", quoteNe: "यसलाई Connect का यात्रुको वास्तविक समीक्षाले बदल्नुहोस्।", kind: "TOURIST" },
+  { name: "Sample guide", roleEn: "Local guide", roleNe: "स्थानीय गाइड", quoteEn: "Replace this with a real quote from a Connect guide.", quoteNe: "यसलाई Connect का गाइडको वास्तविक भनाइले बदल्नुहोस्।", kind: "GUIDE" },
+];
+
+const DRAFT_EN = "> **Draft for owner review.** This text is a starting template only and must be reviewed and approved by the Connect owner / legal counsel before the apps are submitted to the stores.\n\n";
+const DRAFT_NE = "> **मालिकको समीक्षाका लागि मस्यौदा।** यो पाठ सुरुवाती नमुना मात्र हो। एपहरू स्टोरमा पेश गर्नु अघि Connect का मालिक / कानुनी सल्लाहकारले समीक्षा गरी स्वीकृत गर्नुपर्छ।\n\n";
+
+export const SEED_LEGAL = [
+  {
+    slug: "terms",
+    titleEn: "Terms & Conditions",
+    titleNe: "नियम तथा सर्तहरू",
+    bodyEn:
+      DRAFT_EN +
+      `## 1. About Connect
+Connect is a marketplace that lets tourists ("Tourists") find and book independent local guides ("Guides") in Nepal. Connect is not itself the provider of guiding services; the contract for a tour is between the Tourist and the Guide.
+
+## 2. Accounts
+You must provide accurate information and keep your login secure. Guides must submit identity and licence documents and may only create tours after an admin approves their account.
+
+## 3. Bookings and price negotiation
+Tourists and Guides may negotiate a price in the app. A booking is confirmed when both sides agree in the app. Prices, inclusions and meeting details shown in the confirmed booking apply.
+
+## 4. Cancellations and refunds
+Cancellation terms are shown before a booking is confirmed. Where a Guide or Tourist cancels, the terms displayed in the app for that booking apply.
+
+## 5. Conduct
+Users must be respectful, lawful and honest. Harassment, fraud, discrimination, moving payments outside the app to avoid fees, and posting false reviews are not allowed.
+
+## 6. Suspension and removal
+We may suspend or remove accounts that break these terms, provide false documents, or put others at risk. Users can ask us to delete their account at any time (see the Delete account page).
+
+## 7. Liability
+Travel in the mountains and remote areas involves risk. To the extent allowed by law, Connect is not liable for loss or injury arising from tours arranged through the platform.
+
+## 8. Changes and contact
+We may update these terms; the "last updated" date above shows the latest version. Questions: see the Contact page.`,
+    bodyNe:
+      DRAFT_NE +
+      `## १. Connect को बारेमा
+Connect एउटा बजार हो जहाँ पर्यटक ("पर्यटक") ले नेपालका स्वतन्त्र स्थानीय गाइड ("गाइड") खोज्न र बुक गर्न सक्छन्। Connect आफैँ गाइडिङ सेवा प्रदायक होइन; टुरको सम्झौता पर्यटक र गाइडबीच हुन्छ।
+
+## २. खाता
+तपाईंले सही जानकारी दिनुपर्छ र आफ्नो लगइन सुरक्षित राख्नुपर्छ। गाइडले परिचय र इजाजतपत्र कागजात पेश गर्नुपर्छ र एडमिनले खाता स्वीकृत गरेपछि मात्र टुर बनाउन सक्छन्।
+
+## ३. बुकिङ र मूल्य मोलमोलाइ
+पर्यटक र गाइडले एपमा मूल्य मोलमोलाइ गर्न सक्छन्। दुवै पक्षले एपमा सहमति जनाएपछि बुकिङ पक्का हुन्छ। पक्का बुकिङमा देखिएको मूल्य, समावेश कुरा र भेटघाटको विवरण लागू हुन्छ।
+
+## ४. रद्द र फिर्ता
+बुकिङ पक्का हुनु अघि रद्द सम्बन्धी सर्तहरू देखाइन्छ। गाइड वा पर्यटकले रद्द गरेमा त्यस बुकिङका लागि एपमा देखाइएका सर्त लागू हुन्छन्।
+
+## ५. आचरण
+प्रयोगकर्ता सम्मानजनक, कानुनसम्मत र इमानदार हुनुपर्छ। उत्पीडन, ठगी, भेदभाव, शुल्क बेवास्ता गर्न एपबाहिर भुक्तानी लैजानु र झुटा समीक्षा लेख्नु निषेध छ।
+
+## ६. निलम्बन र हटाइ
+यी सर्त उल्लङ्घन गर्ने, झुटा कागजात दिने वा अरूलाई जोखिममा पार्ने खाता हामी निलम्बन वा हटाउन सक्छौं। प्रयोगकर्ताले जुनसुकै बेला खाता मेटाउन अनुरोध गर्न सक्छन् (खाता मेटाउने पृष्ठ हेर्नुहोस्)।
+
+## ७. दायित्व
+पहाडी र दुर्गम क्षेत्रको यात्रामा जोखिम हुन्छ। कानुनले अनुमति दिएसम्म, यस प्लेटफर्मबाट मिलाइएका टुरबाट हुने क्षति वा चोटको जिम्मेवारी Connect ले लिँदैन।
+
+## ८. परिवर्तन र सम्पर्क
+हामी यी सर्त अद्यावधिक गर्न सक्छौं; माथि देखिएको "पछिल्लो अपडेट" मितिले पछिल्लो संस्करण जनाउँछ। प्रश्नका लागि सम्पर्क पृष्ठ हेर्नुहोस्।`,
+  },
+  {
+    slug: "privacy",
+    titleEn: "Privacy Policy",
+    titleNe: "गोपनीयता नीति",
+    bodyEn:
+      DRAFT_EN +
+      `## What we collect
+- **Account details** – name, email, phone number, profile photo and language.
+- **Location** – approximate or precise location when you allow it, to show nearby guides and tours.
+- **Documents** – for guides: identity and licence documents used for verification.
+- **Chat and bookings** – messages and booking details exchanged in the app.
+- **Payments** – booking and payment status. Card or wallet details are handled by our payment providers.
+- **Technical data** – device model, OS version, app version and crash/analytics data.
+
+## Why we use it
+To run the marketplace, verify guides, keep users safe, provide support, prevent fraud, improve the apps and meet legal obligations.
+
+## How long we keep it
+We keep data while your account is active and for as long as needed for legal, safety and accounting purposes. When you delete your account we delete or anonymise your personal data within 30 days, except where the law requires us to keep it.
+
+## Sharing
+We share data only with the other party in your booking, service providers who help us run Connect (hosting, email, payments, analytics), and authorities when required by law. We do not sell personal data.
+
+## Your rights
+You can access, correct, export or delete your data and withdraw consent. Use the in-app settings, the [Delete account](/delete-account) page, or contact us.
+
+## Website cookies
+This website uses analytics cookies only if you accept the cookie banner.
+
+## Contact
+See the Contact page for our email and address.`,
+    bodyNe:
+      DRAFT_NE +
+      `## हामी के सङ्कलन गर्छौं
+- **खाता विवरण** – नाम, इमेल, फोन नम्बर, प्रोफाइल फोटो र भाषा।
+- **स्थान** – तपाईंले अनुमति दिँदा नजिकका गाइड र टुर देखाउन अनुमानित वा सही स्थान।
+- **कागजात** – गाइडका लागि: प्रमाणीकरणमा प्रयोग हुने परिचय र इजाजतपत्र कागजात।
+- **च्याट र बुकिङ** – एपमा आदानप्रदान हुने सन्देश र बुकिङ विवरण।
+- **भुक्तानी** – बुकिङ र भुक्तानीको अवस्था। कार्ड वा वालेट विवरण हाम्रा भुक्तानी प्रदायकले सम्हाल्छन्।
+- **प्राविधिक डाटा** – उपकरण मोडेल, OS संस्करण, एप संस्करण र क्र्यास/विश्लेषण डाटा।
+
+## किन प्रयोग गर्छौं
+बजार सञ्चालन, गाइड प्रमाणीकरण, प्रयोगकर्ता सुरक्षा, सहयोग, ठगी रोकथाम, एप सुधार र कानुनी दायित्व पूरा गर्न।
+
+## कति समय राख्छौं
+खाता सक्रिय रहँदासम्म र कानुनी, सुरक्षा तथा लेखा प्रयोजनका लागि आवश्यक अवधिसम्म। खाता मेटाएपछि कानुनले राख्न लगाएको बाहेक ३० दिनभित्र व्यक्तिगत डाटा मेटाउँछौं वा अज्ञात बनाउँछौं।
+
+## साझेदारी
+हामी तपाईंको बुकिङको अर्को पक्ष, Connect चलाउन मद्दत गर्ने सेवा प्रदायक (होस्टिङ, इमेल, भुक्तानी, विश्लेषण) र कानुनले माग गरेमा निकायसँग मात्र डाटा साझा गर्छौं। व्यक्तिगत डाटा बेच्दैनौं।
+
+## तपाईंका अधिकार
+तपाईं आफ्नो डाटा हेर्न, सच्याउन, निर्यात गर्न वा मेटाउन र सहमति फिर्ता लिन सक्नुहुन्छ। एपको सेटिङ, [खाता मेटाउने](/delete-account) पृष्ठ वा हामीलाई सम्पर्क गर्नुहोस्।
+
+## वेबसाइट कुकी
+कुकी ब्यानर स्वीकार गरेमा मात्र यो वेबसाइटले विश्लेषण कुकी प्रयोग गर्छ।
+
+## सम्पर्क
+इमेल र ठेगानाका लागि सम्पर्क पृष्ठ हेर्नुहोस्।`,
+  },
+  {
+    slug: "delete-account",
+    titleEn: "Delete my account",
+    titleNe: "मेरो खाता मेटाउनुहोस्",
+    bodyEn:
+      DRAFT_EN +
+      `You can delete your Connect account (Connect User or Connect Guide) at any time.
+
+## Option 1 – inside the app
+Open the app → **Profile → Settings → Delete account** and confirm.
+
+## Option 2 – request it here
+Fill in the form below using the email address or phone number registered in the app. We will verify the request and confirm by email.
+
+## What happens next
+- Your profile, documents, chat history and saved preferences are deleted or anonymised within **30 days**.
+- Active bookings must be completed or cancelled first.
+- We may keep limited records (for example booking and payment records, reports about safety incidents) where the law requires or to prevent fraud. These are kept only as long as necessary.
+- Deleted accounts cannot be restored. You can create a new account at any time.`,
+    bodyNe:
+      DRAFT_NE +
+      `तपाईं आफ्नो Connect खाता (Connect User वा Connect Guide) जुनसुकै बेला मेटाउन सक्नुहुन्छ।
+
+## विकल्प १ – एप भित्रबाट
+एप खोल्नुहोस् → **Profile → Settings → Delete account** मा गई पुष्टि गर्नुहोस्।
+
+## विकल्प २ – यहाँबाट अनुरोध
+एपमा दर्ता गरेको इमेल वा फोन नम्बर प्रयोग गरी तलको फारम भर्नुहोस्। हामी अनुरोध प्रमाणित गरी इमेलमा पुष्टि गर्नेछौं।
+
+## त्यसपछि के हुन्छ
+- तपाईंको प्रोफाइल, कागजात, च्याट इतिहास र सुरक्षित सेटिङ **३० दिन**भित्र मेटिन्छ वा अज्ञात बनाइन्छ।
+- सक्रिय बुकिङ पहिले पूरा वा रद्द गर्नुपर्छ।
+- कानुनले चाहेमा वा ठगी रोक्न सीमित अभिलेख (जस्तै बुकिङ र भुक्तानी अभिलेख, सुरक्षा घटनाका रिपोर्ट) राख्न सक्छौं। यी आवश्यक अवधिसम्म मात्र राखिन्छन्।
+- मेटिएको खाता फिर्ता ल्याउन सकिँदैन। तपाईं जुनसुकै बेला नयाँ खाता बनाउन सक्नुहुन्छ।`,
+  },
+];
+
+export const SEED_APPS = [
+  {
+    slug: "user",
+    nameEn: "Connect User",
+    nameNe: "Connect User",
+    descEn: "For travellers: find verified local guides, join tours, chat, negotiate and book securely.",
+    descNe: "यात्रुका लागि: प्रमाणित स्थानीय गाइड खोज्नुहोस्, टुरमा जोडिनुहोस्, च्याट, मोलमोलाइ र सुरक्षित बुकिङ गर्नुहोस्।",
+    sortOrder: 1,
+  },
+  {
+    slug: "guide",
+    nameEn: "Connect Guide",
+    nameNe: "Connect Guide",
+    descEn: "For local guides: create tours, set your price, chat with travellers and manage bookings.",
+    descNe: "स्थानीय गाइडका लागि: टुर बनाउनुहोस्, मूल्य तोक्नुहोस्, यात्रुसँग च्याट र बुकिङ व्यवस्थापन गर्नुहोस्।",
+    sortOrder: 2,
+  },
+];

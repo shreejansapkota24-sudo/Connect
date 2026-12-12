@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 56" role="img" aria-label="Connect">
+  <rect x="0" y="4" width="48" height="48" rx="14" fill="#E8590C"/>
+  <path d="M33 20.5a11 11 0 1 0 0 15" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/>
+  <circle cx="35.5" cy="28" r="3.2" fill="#fff"/>
+  <text x="58" y="38" font-family="Inter, Arial, Helvetica, sans-serif" font-size="30" font-weight="800" fill="#1f2937" letter-spacing="-0.5">Connect</text>
+</svg>
