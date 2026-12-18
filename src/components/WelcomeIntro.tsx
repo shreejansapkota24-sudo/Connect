@@ -1,27 +1,41 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/lib/i18n";
 
-const SEEN_KEY = "connect_splash_v3";
+const SEEN_KEY = "connect_splash_v4";
 
 /**
- * Non-skippable 1.5-second brand logo splash on first session visit.
- * Timeline:
- *  - 0.0–0.2s: background settles
- *  - 0.2–0.9s: Connect logo scales & fades in + mountain-line SVG draws underneath
- *  - 0.9–1.3s: brief hold
- *  - 1.3–1.5s: smooth fade + upward lift exit revealing the SSR page
- *  - Reduced motion: 0.4s simple fade
- *  - Failsafe: always removes itself by 2.5s max
+ * Full-screen landscape animated Connect logo splash on first session visit.
+ * Plays /video/intro-logo-landscape.mp4 seamlessly on a matching pure-white canvas,
+ * exits with a smooth fade once the line-drawing animation completes, respects
+ * prefers-reduced-motion, and always removes itself via a hard failsafe timeout.
  */
 export function WelcomeIntro({ locale, siteName }: { locale: Locale; siteName: string }) {
   const [phase, setPhase] = useState<"idle" | "playing" | "exiting" | "done">("idle");
   const [reduced, setReduced] = useState(false);
   const [runId, setRunId] = useState(0);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const exitingRef = useRef(false);
+
+  function finishSplash() {
+    if (exitingRef.current) return;
+    exitingRef.current = true;
+    setPhase("exiting");
+    document.body.style.overflow = "";
+    try {
+      sessionStorage.setItem(SEEN_KEY, "1");
+    } catch {}
+    window.setTimeout(() => {
+      setPhase("done");
+      document.documentElement.removeAttribute("data-splash");
+      document.body.style.overflow = "";
+    }, 360);
+  }
 
   function startSplash() {
     const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    exitingRef.current = false;
     setReduced(isReduced);
     setPhase("playing");
     setRunId((n) => n + 1);
@@ -53,35 +67,27 @@ export function WelcomeIntro({ locale, siteName }: { locale: Locale; siteName: s
 
   useEffect(() => {
     if (phase !== "playing") return;
-    const holdMs = reduced ? 200 : 1150;
-    const exitDuration = reduced ? 200 : 220;
 
-    const tExit = window.setTimeout(() => {
-      setPhase("exiting");
-      document.body.style.overflow = "";
-      try {
-        sessionStorage.setItem(SEEN_KEY, "1");
-      } catch {}
-    }, holdMs);
+    if (reduced) {
+      const t = window.setTimeout(finishSplash, 450);
+      return () => window.clearTimeout(t);
+    }
 
-    const tDone = window.setTimeout(() => {
-      setPhase("done");
-      document.documentElement.removeAttribute("data-splash");
-      document.body.style.overflow = "";
-    }, holdMs + exitDuration);
+    const v = videoRef.current;
+    if (v) {
+      v.currentTime = 0;
+      const p = v.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {
+          // If autoplay is blocked by strict browser policy, show poster briefly then exit cleanly
+          window.setTimeout(finishSplash, 1400);
+        });
+      }
+    }
 
-    // Hard 2.5s failsafe
-    const tFail = window.setTimeout(() => {
-      setPhase("done");
-      document.documentElement.removeAttribute("data-splash");
-      document.body.style.overflow = "";
-    }, 2500);
-
-    return () => {
-      window.clearTimeout(tExit);
-      window.clearTimeout(tDone);
-      window.clearTimeout(tFail);
-    };
+    // Hard 5.2s failsafe (video itself is 4.03s) so splash can never stall
+    const tFail = window.setTimeout(finishSplash, 5200);
+    return () => window.clearTimeout(tFail);
   }, [phase, runId, reduced]);
 
   if (phase === "done" || phase === "idle") return null;
@@ -92,47 +98,40 @@ export function WelcomeIntro({ locale, siteName }: { locale: Locale; siteName: s
     <div
       role="presentation"
       aria-hidden="true"
-      className={`fixed inset-0 z-[100] flex h-[100dvh] w-full flex-col items-center justify-center overflow-hidden bg-mountain text-white transition-all will-change-[transform,opacity] ${
-        reduced ? "duration-200" : "duration-300 ease-out"
-      } ${exiting ? "pointer-events-none -translate-y-4 opacity-0" : "pointer-events-auto translate-y-0 opacity-100"}`}
+      className={`fixed inset-0 z-[100] flex h-[100dvh] w-full flex-col items-center justify-center overflow-hidden bg-white transition-all will-change-[transform,opacity] ${
+        reduced ? "duration-200" : "duration-350 ease-out"
+      } ${exiting ? "pointer-events-none scale-[1.02] opacity-0" : "pointer-events-auto scale-100 opacity-100"}`}
     >
-      {/* Subtle ambient glow */}
-      <div className="pointer-events-none absolute h-80 w-80 rounded-full bg-brand/20 blur-[90px]" />
-
-      {/* Logo + drawing mountain-line SVG */}
-      <div key={runId} className={`relative flex flex-col items-center ${reduced ? "" : "animate-splashLogo"}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/connect-logo.png"
-          alt={siteName}
-          width={112}
-          height={112}
-          fetchPriority="high"
-          className="h-24 w-24 rounded-[24%] shadow-[0_20px_50px_-12px_rgba(242,84,0,0.55)] sm:h-28 sm:w-28"
-        />
-        <span className="mt-4 font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-          {locale === "ne" ? "Connect" : siteName}
-        </span>
-
-        {/* Subtle Himalayan mountain-line SVG drawing under the logo */}
-        <svg viewBox="0 0 240 32" width="180" height="24" fill="none" className="mt-3 overflow-visible">
-          <path
-            d="M4 28 L46 14 L72 22 L116 4 L148 20 L182 9 L212 22 L236 28"
-            stroke="#F25400"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeDasharray="360"
-            strokeDashoffset={reduced ? "0" : "360"}
-            className={reduced ? "" : "animate-drawLine"}
-          />
-        </svg>
-      </div>
+      {reduced ? (
+        <div className="flex flex-col items-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/connect-logo.png" alt={siteName} width={116} height={116} className="h-28 w-28 object-contain" />
+          <span className="mt-3 font-display text-2xl font-extrabold tracking-tight text-mountain">
+            {locale === "ne" ? "Connect" : siteName}
+          </span>
+        </div>
+      ) : (
+        <div key={runId} className="relative flex h-full w-full items-center justify-center bg-white">
+          <video
+            ref={videoRef}
+            autoPlay
+            muted
+            playsInline
+            preload="auto"
+            poster="/video/intro-logo-poster.jpg"
+            onEnded={finishSplash}
+            onError={() => window.setTimeout(finishSplash, 900)}
+            className="max-h-[100dvh] w-full max-w-[1280px] aspect-video object-contain"
+          >
+            <source src="/video/intro-logo-landscape.mp4" type="video/mp4" />
+          </video>
+        </div>
+      )}
     </div>
   );
 }
 
-/** Replays the 1.5s splash intro on demand (used in the footer). */
+/** Replays the landscape animated logo intro on demand (used in the footer). */
 export function ReplayIntroButton({ label }: { label: string }) {
   return (
     <button

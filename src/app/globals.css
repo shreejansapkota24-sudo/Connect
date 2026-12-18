@@ -26,7 +26,7 @@
   --brand-deeper: 255 150 96;
 }
 
-/* Pre-hydration splash shield: prevents flash of page content before 1.5s logo splash mounts */
+/* Pre-hydration splash shield: matches pure-white landscape logo intro seamlessly before mount */
 html[data-splash="active"] body {
   overflow: hidden;
 }
@@ -35,7 +35,7 @@ html[data-splash="active"]::after {
   position: fixed;
   inset: 0;
   z-index: 95;
-  background: #0f223d;
+  background: #ffffff;
   pointer-events: all;
 }
 

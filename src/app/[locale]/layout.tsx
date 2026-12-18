@@ -47,8 +47,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   };
 }
 
-/** Tiny inline script executed before first paint: applies saved theme and prevents flash before 1.5s splash (with 2.5s failsafe). */
-const INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('connect_theme_v1');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark')}var force=location.search.indexOf('intro=1')!==-1;if(force||sessionStorage.getItem('connect_splash_v3')!=='1'){document.documentElement.setAttribute('data-splash','active');setTimeout(function(){document.documentElement.removeAttribute('data-splash')},2500)}}catch(e){}})();`;
+/** Tiny inline script executed before first paint: applies saved theme and prevents flash before landscape logo intro (with failsafe). */
+const INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('connect_theme_v1');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark')}var force=location.search.indexOf('intro=1')!==-1;if(force||sessionStorage.getItem('connect_splash_v4')!=='1'){document.documentElement.setAttribute('data-splash','active');setTimeout(function(){document.documentElement.removeAttribute('data-splash')},5200)}}catch(e){}})();`;
 
 export default async function LocaleLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
@@ -74,6 +74,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
     <html lang={locale} className={fontVars} suppressHydrationWarning>
       <head>
         <link rel="preload" href="/connect-logo.png" as="image" />
+        <link rel="preload" href="/video/intro-logo-poster.jpg" as="image" />
         <style dangerouslySetInnerHTML={{ __html: brandCss(settings.brandColor) }} />
         <script dangerouslySetInnerHTML={{ __html: INIT_SCRIPT }} />
       </head>
