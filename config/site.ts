@@ -217,8 +217,8 @@ export const siteConfig = {
     captionsNe: "/video/captions.ne.vtt",
     durationSeconds: 104,
     comingSoon: true,
-    badgeEn: "Stay tuned! Our app is coming soon — we're working hard to bring you an amazing experience.",
-    badgeNe: "सँगै रहनुहोला! हाम्रो एप छिट्टै आउँदैछ — उत्कृष्ट अनुभव दिन हामी निरन्तर मिहिनेत गरिरहेका छौं।",
+    badgeEn: "Stay tuned! Our app is coming soon. We're working hard to bring you an amazing experience.",
+    badgeNe: "सँगै रहनुहोला! हाम्रो एप छिट्टै आउँदैछ। उत्कृष्ट अनुभव दिन हामी निरन्तर मिहिनेत गरिरहेका छौं।",
   },
 
   /** Static approximate exchange rates (base = NPR) for transparent trip/guide estimates. */

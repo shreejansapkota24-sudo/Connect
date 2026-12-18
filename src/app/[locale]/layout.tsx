@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { notFound } from "next/navigation";
-import { Inter, Outfit, Noto_Sans_Devanagari } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans, Noto_Sans_Devanagari } from "next/font/google";
 import "../globals.css";
 import { isLocale, href, type Locale } from "@/lib/i18n";
 import { siteCtx } from "@/lib/site";
@@ -12,14 +12,13 @@ import { Footer } from "@/components/Footer";
 import { CookieConsent } from "@/components/CookieConsent";
 import { WelcomeIntro } from "@/components/WelcomeIntro";
 import { LiveChat } from "@/components/LiveChat";
-import { MobileStickyBar } from "@/components/MobileStickyBar";
 import { LanguagePrompt } from "@/components/LanguagePrompt";
 import { PreferencesProvider } from "@/components/PreferencesProvider";
 import { PwaRegister } from "@/components/PwaRegister";
 import { JsonLd } from "@/components/JsonLd";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
-const outfit = Outfit({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-display", display: "swap" });
+const plusJakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-display", display: "swap" });
 const notoDeva = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: ["400", "600", "700"], variable: "--font-deva", display: "swap" });
 
 export const viewport: Viewport = {
@@ -47,8 +46,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   };
 }
 
-/** Tiny inline script executed before first paint: applies saved theme and prevents flash before landscape logo intro (with failsafe). */
-const INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('connect_theme_v1');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark')}var force=location.search.indexOf('intro=1')!==-1;if(force||sessionStorage.getItem('connect_splash_v4')!=='1'){document.documentElement.setAttribute('data-splash','active');setTimeout(function(){document.documentElement.removeAttribute('data-splash')},5200)}}catch(e){}})();`;
+/** Tiny inline script executed before first paint: applies saved theme without blocking first paint. */
+const INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('connect_theme_v1');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}})();`;
 
 export default async function LocaleLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
@@ -61,20 +60,18 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const nav = [
     { href: h("/tourists"), label: t("common.nav.tourists") },
     { href: h("/guides"), label: t("common.nav.guides") },
-    { href: h("/trips"), label: locale === "ne" ? "यात्रा" : "Trips" },
+    { href: h("/destinations"), label: t("common.link.destinations") },
     { href: h("/how-it-works"), label: t("common.nav.how") },
-    { href: h("/download"), label: t("common.nav.download") },
-    { href: h("/help"), label: t("common.nav.help") },
+    { href: h("/safety"), label: t("common.link.safety") },
   ];
 
   const sameAs = (["facebook", "instagram", "tiktok", "youtube"] as const).map((k) => settings[k]).filter(Boolean);
-  const fontVars = locale === "ne" ? `${inter.variable} ${outfit.variable} ${notoDeva.variable}` : `${inter.variable} ${outfit.variable}`;
+  const fontVars = locale === "ne" ? `${inter.variable} ${plusJakarta.variable} ${notoDeva.variable}` : `${inter.variable} ${plusJakarta.variable}`;
 
   return (
     <html lang={locale} className={fontVars} suppressHydrationWarning>
       <head>
         <link rel="preload" href="/connect-logo.png" as="image" />
-        <link rel="preload" href="/video/intro-logo-poster.jpg" as="image" />
         <style dangerouslySetInnerHTML={{ __html: brandCss(settings.brandColor) }} />
         <script dangerouslySetInnerHTML={{ __html: INIT_SCRIPT }} />
       </head>
@@ -89,7 +86,6 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <WelcomeIntro locale={locale} siteName={settings.siteName} />
           <main id="main">{children}</main>
           <Footer ctx={ctx} />
-          <MobileStickyBar locale={locale} whatsappUrl={settings.whatsapp} />
           <LiveChat
             locale={locale}
             siteName={settings.siteName}

@@ -85,7 +85,6 @@ export const HOME_SECTIONS = [
   { id: "hero", label: "Hero (headline + download buttons)" },
   { id: "stats", label: "Quick stats strip" },
   { id: "features", label: "Services / features" },
-  { id: "how", label: "How it works (tabs)" },
   { id: "destinations", label: "Popular destinations" },
   { id: "guide", label: "Become a Guide banner" },
   { id: "safety", label: "Safety & trust" },

@@ -12,13 +12,13 @@ export function LangSwitch({ locale, className = "" }: { locale: Locale; classNa
       hrefLang={l}
       lang={l}
       aria-current={locale === l ? "true" : undefined}
-      className={`rounded-full px-2.5 py-1 text-sm font-semibold transition ${locale === l ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"}`}
+      className={`rounded-lg px-2.5 py-1.5 text-sm font-semibold transition ${locale === l ? "bg-mountain text-white dark:bg-brand" : "text-stone-700 hover:bg-stone-100 dark:text-slate-200 dark:hover:bg-slate-800"}`}
     >
       {label}
     </a>
   );
   return (
-    <div className={`inline-flex items-center gap-0.5 rounded-full border border-slate-200 bg-white p-0.5 ${className}`} role="group" aria-label="Language">
+    <div className={`inline-flex items-center gap-0.5 rounded-xl border border-stone-200 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-900 ${className}`} role="group" aria-label="Language">
       {link("en", "EN")}
       {link("ne", "नेपाली")}
     </div>

@@ -35,7 +35,7 @@ export function DownloadButtons({ t, locale, mode, app = "user", src, variant = 
         hasDbIos={hasDbIos}
       />
       {showBetaNote && mode === "TEST" && (
-        <p className={`mt-3 text-sm ${variant === "onBrand" ? "text-white/90" : "text-ink-mute"} ${align === "center" ? "text-center" : ""}`}>{t("common.betaNote")}</p>
+        <p className={`mt-3 text-sm font-medium ${variant === "onBrand" ? "text-white" : "text-stone-700 dark:text-slate-300"} ${align === "center" ? "text-center" : ""}`}>{t("common.betaNote")}</p>
       )}
     </div>
   );

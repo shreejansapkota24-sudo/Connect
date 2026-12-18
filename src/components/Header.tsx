@@ -11,30 +11,39 @@ import type { Locale } from "@/lib/i18n";
 
 type NavItem = { href: string; label: string };
 
-export function Header({ locale, logoUrl, siteName, nav, ctaLabel, ctaHref, menuLabel }: { locale: Locale; logoUrl: string; siteName: string; nav: NavItem[]; ctaLabel: string; ctaHref: string; menuLabel: string }) {
+/**
+ * Sticky navbar modelled on Pathao's clean single-row spacing and mobile drawer:
+ *  Logo | Tourists | Guides | Destinations | How it works | Safety & trust | Help & Support | EN/Nepali | Download
+ * Clicking "Help & Support" opens the single chat panel (zero floating chat buttons elsewhere).
+ */
+export function Header({
+  locale,
+  logoUrl,
+  siteName,
+  nav,
+  ctaLabel,
+  ctaHref,
+  menuLabel,
+}: {
+  locale: Locale;
+  logoUrl: string;
+  siteName: string;
+  nav: NavItem[];
+  ctaLabel: string;
+  ctaHref: string;
+  menuLabel: string;
+}) {
   const pathname = usePathname() || "/";
-  const { theme, toggleTheme } = usePreferences();
+  const { theme } = usePreferences();
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [progress, setProgress] = useState(0);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
 
-  // Close mobile menu automatically on route change
+  const isNe = locale === "ne";
+  const supportLabel = isNe ? "सहायता" : "Help & Support";
+
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
-
-  useEffect(() => {
-    const on = () => {
-      const y = window.scrollY;
-      setScrolled(y > 10);
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(max > 0 ? Math.min(100, Math.round((y / max) * 100)) : 0);
-    };
-    on();
-    window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
-  }, []);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -54,26 +63,22 @@ export function Header({ locale, logoUrl, siteName, nav, ctaLabel, ctaHref, menu
     };
   }, [open]);
 
+  function openSupportChat() {
+    setOpen(false);
+    window.dispatchEvent(new CustomEvent("connect:open-chat"));
+  }
+
   const normalizedPath = pathname.replace(/^\/en(?=\/|$)/, "") || "/";
 
   return (
-    <header
-      className={`sticky top-0 z-40 transition-all duration-300 ${
-        scrolled
-          ? "bg-white/92 shadow-[0_8px_30px_-12px_rgba(15,34,61,0.14)] backdrop-blur-lg dark:bg-[#0B1322]/92"
-          : "border-b border-stone-200/70 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-[#0B1322]/95"
-      }`}
-    >
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-transparent" aria-hidden="true">
-        <div className="h-full bg-gradient-to-r from-brand via-brand-dark to-amber-400 transition-[width] duration-150" style={{ width: `${progress}%`, opacity: scrolled ? 1 : 0 }} />
-      </div>
-
-      <div className="wrap flex h-16 items-center justify-between gap-3 sm:h-[74px]">
-        <Link href={locale === "ne" ? "/ne" : "/"} className="shrink-0 transition-transform duration-200 hover:scale-[1.02]" aria-label={siteName}>
+    <header className="sticky top-0 z-40 border-b border-stone-200 bg-white dark:border-slate-800 dark:bg-[#0B1322]">
+      <div className="wrap flex h-[70px] items-center justify-between gap-2">
+        <Link href={locale === "ne" ? "/ne" : "/"} className="shrink-0" aria-label={siteName}>
           <BrandLogo logoUrl={logoUrl} siteName={siteName} dark={theme === "dark"} />
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
+        {/* Desktop navigation: evenly aligned single row */}
+        <nav className="hidden items-center gap-0.5 lg:flex xl:gap-1" aria-label="Main">
           {nav.map((n) => {
             const active = normalizedPath === n.href || (n.href !== "/" && normalizedPath.startsWith(n.href + "/"));
             return (
@@ -81,35 +86,38 @@ export function Header({ locale, logoUrl, siteName, nav, ctaLabel, ctaHref, menu
                 key={n.href}
                 href={n.href}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-full px-3.5 py-2 text-[14.5px] font-semibold transition-colors ${
+                className={`whitespace-nowrap rounded-lg px-2.5 py-2 text-[13.5px] font-medium transition-colors xl:px-3 xl:text-sm ${
                   active
-                    ? "bg-brand-soft text-brand-deeper dark:bg-slate-800 dark:text-orange-300"
-                    : "text-stone-700 hover:bg-stone-100 hover:text-mountain dark:text-slate-300 dark:hover:bg-slate-800"
+                    ? "bg-brand-soft font-semibold text-brand-deeper dark:bg-slate-800 dark:text-orange-300"
+                    : "text-stone-700 hover:bg-stone-100 hover:text-mountain dark:text-slate-200 dark:hover:bg-slate-800"
                 }`}
               >
                 {n.label}
               </Link>
             );
           })}
-        </nav>
-
-        <div className="flex items-center gap-2.5">
-          <LangSwitch locale={locale} className="hidden sm:inline-flex" />
           <button
             type="button"
-            onClick={toggleTheme}
-            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-stone-200 bg-white text-mountain transition hover:border-brand dark:border-slate-700 dark:bg-slate-900 dark:text-amber-300"
+            onClick={openSupportChat}
+            className="whitespace-nowrap rounded-lg px-2.5 py-2 text-[13.5px] font-medium text-stone-700 transition-colors hover:bg-stone-100 hover:text-brand-deeper dark:text-slate-200 dark:hover:bg-slate-800 xl:px-3 xl:text-sm"
           >
-            <Icon name={theme === "dark" ? "sun" : "moon"} className="h-4 w-4" />
+            {supportLabel}
           </button>
-          <Link href={ctaHref} className="btn btn-primary hidden !px-5 !py-2.5 text-sm sm:inline-flex">
+        </nav>
+
+        {/* Right utility controls */}
+        <div className="flex shrink-0 items-center gap-2">
+          <LangSwitch locale={locale} className="hidden lg:inline-flex" />
+          <Link
+            href={ctaHref}
+            className="inline-flex min-h-[40px] items-center justify-center whitespace-nowrap rounded-xl bg-[#C94100] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#AD3700]"
+          >
             {ctaLabel}
           </Link>
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-stone-200 bg-white text-mountain shadow-sm transition hover:border-brand dark:border-slate-700 dark:bg-slate-900 dark:text-white lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-stone-200 bg-white text-mountain transition-colors hover:border-stone-300 dark:border-slate-700 dark:bg-slate-900 dark:text-white lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={menuLabel}
@@ -119,7 +127,7 @@ export function Header({ locale, logoUrl, siteName, nav, ctaLabel, ctaHref, menu
         </div>
       </div>
 
-      {/* Accessible full-screen mobile drawer using 100dvh */}
+      {/* Mobile hamburger drawer matching Pathao's full-width clean divider rows */}
       {open && (
         <div
           id="mobile-menu"
@@ -128,20 +136,20 @@ export function Header({ locale, logoUrl, siteName, nav, ctaLabel, ctaHref, menu
           aria-label={menuLabel}
           className="fixed inset-0 z-50 flex h-[100dvh] flex-col bg-white dark:bg-[#0B1322] lg:hidden"
         >
-          <div className="wrap flex h-16 items-center justify-between border-b border-stone-100 dark:border-slate-800">
+          <div className="wrap flex h-[70px] items-center justify-between border-b border-stone-200 dark:border-slate-800">
             <BrandLogo logoUrl={logoUrl} siteName={siteName} dark={theme === "dark"} />
             <button
               ref={closeBtnRef}
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Close menu"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-stone-200 dark:border-slate-700"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-stone-200 text-mountain dark:border-slate-700 dark:text-white"
             >
               <Icon name="close" />
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto px-5 py-4">
+          <div className="flex-1 overflow-y-auto px-5 py-2">
             <nav className="flex flex-col" aria-label="Mobile">
               {nav.map((n) => {
                 const active = normalizedPath === n.href;
@@ -150,22 +158,34 @@ export function Header({ locale, logoUrl, siteName, nav, ctaLabel, ctaHref, menu
                     key={n.href}
                     href={n.href}
                     onClick={() => setOpen(false)}
-                    className={`flex min-h-[52px] items-center justify-between border-b border-stone-100 text-lg font-bold transition dark:border-slate-800 ${
+                    className={`flex min-h-[52px] items-center justify-between border-b border-stone-200 text-base font-semibold transition-colors dark:border-slate-800 ${
                       active ? "text-brand-deeper dark:text-orange-300" : "text-mountain hover:text-brand-deeper dark:text-slate-100"
                     }`}
                   >
                     {n.label}
-                    <Icon name="chevronRight" className="h-4 w-4 opacity-50" />
+                    <Icon name="chevronRight" className="h-4 w-4 text-stone-400" />
                   </Link>
                 );
               })}
+
+              <button
+                type="button"
+                onClick={openSupportChat}
+                className="flex min-h-[52px] w-full items-center justify-between border-b border-stone-200 text-left text-base font-semibold text-mountain transition-colors hover:text-brand-deeper dark:border-slate-800 dark:text-slate-100"
+              >
+                {supportLabel}
+                <Icon name="chat" className="h-4 w-4 text-brand" />
+              </button>
             </nav>
 
             <div className="mt-6 flex flex-col gap-4 pb-8">
               <Link href={ctaHref} onClick={() => setOpen(false)} className="btn btn-primary w-full">
                 {ctaLabel}
               </Link>
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <div className="flex items-center justify-between pt-2">
+                <span className="text-sm font-medium text-stone-600 dark:text-slate-300">
+                  {isNe ? "भाषा छान्नुहोस्" : "Language"}
+                </span>
                 <LangSwitch locale={locale} />
               </div>
             </div>

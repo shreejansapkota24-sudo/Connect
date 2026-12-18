@@ -16,8 +16,6 @@ import { SponsorMarquee } from "./SponsorMarquee";
 import { AppShowcase } from "./AppShowcase";
 import { SwipeCarousel } from "./SwipeCarousel";
 import { PaymentMethodsSection } from "./PaymentMethodsSection";
-import { LazyExplainerVideo } from "./DynamicHomeExtras";
-import { JsonLd } from "./JsonLd";
 
 export type HomeData = { destinations: DestinationData[]; sponsors: SponsorData[]; testimonials: TestimonialData[]; faqs: FaqCategoryData[] };
 
@@ -30,25 +28,25 @@ export function DestinationCard({ d, ctx }: { d: DestinationData; ctx: Ctx }) {
   return (
     <Link
       href={`${href(locale, "/destinations")}#${d.slug}`}
-      className="group relative block aspect-[4/5] overflow-hidden rounded-3xl bg-mountain shadow-card transition-all duration-500 hover:-translate-y-1.5 hover:shadow-lift"
+      className="group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-mountain transition-colors duration-200"
     >
       <Photo
         src={d.imageUrl}
         alt={name}
         sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 82vw"
-        className="transition-transform duration-700 ease-out group-hover:scale-105"
+        className="transition-transform duration-500 ease-out group-hover:scale-105"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-mountain-deep/85 via-mountain-deep/20 to-transparent" />
 
       {d.guidesCount > 0 && (
-        <span className="absolute right-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-mountain shadow-sm">
+        <span className="absolute right-4 top-4 rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-mountain">
           {digits(locale, d.guidesCount)} {t("home.dest.guides")}
         </span>
       )}
 
       <div className="absolute inset-x-0 bottom-0 p-5 text-white">
-        <h3 className="text-2xl font-extrabold tracking-tight !text-white">{name}</h3>
-        {desc && <p className="mt-1.5 line-clamp-2 text-sm leading-snug text-white/85">{desc}</p>}
+        <h3 className="text-xl font-bold tracking-tight !text-white">{name}</h3>
+        {desc && <p className="mt-1.5 line-clamp-2 text-sm leading-snug text-white/90">{desc}</p>}
       </div>
     </Link>
   );
@@ -59,10 +57,10 @@ function Hero({ ctx }: { ctx: Ctx }) {
   const isNe = locale === "ne";
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-brand-soft/60 via-white to-white dark:from-[#0E182B] dark:via-[#0B1322] dark:to-[#0B1322]">
-      <div className="wrap relative grid items-center gap-10 pb-14 pt-10 sm:gap-12 sm:py-20 lg:grid-cols-12 lg:py-24">
+    <section className="border-b border-stone-200 bg-white dark:border-slate-800 dark:bg-[#0B1322]">
+      <div className="wrap relative grid items-center gap-10 pb-14 pt-10 sm:gap-12 sm:py-16 lg:grid-cols-12 lg:py-20">
         <div className="lg:col-span-6">
-          <span className="eyebrow mb-5">{t("home.hero.badge")}</span>
+          <span className="eyebrow mb-4">{t("home.hero.badge")}</span>
           <h1 className="h1">{t("home.hero.title")}</h1>
           <p className="lead mt-5 max-w-xl">{t("home.hero.sub")}</p>
 
@@ -70,7 +68,7 @@ function Hero({ ctx }: { ctx: Ctx }) {
             <DownloadButtons t={t} locale={locale} mode={mode} src="hero" showBetaNote />
           </div>
 
-          <div className="mt-8 hidden w-fit items-center gap-4 rounded-2xl border border-stone-200/90 bg-white p-3 pr-5 shadow-card dark:border-slate-700 dark:bg-slate-900 md:flex">
+          <div className="mt-8 hidden w-fit items-center gap-4 rounded-2xl border border-stone-200 bg-white p-3 pr-5 dark:border-slate-700 dark:bg-slate-900 md:flex">
             <QrCode url={`${base}/go/user/auto?src=qr`} label={t("common.scan")} size={88} className="!p-1 !shadow-none" />
             <div className="max-w-[185px]">
               <p className="text-xs font-bold uppercase tracking-wider text-brand-deeper">{isNe ? "फोनमा इन्स्टल" : "Install on phone"}</p>
@@ -80,14 +78,14 @@ function Hero({ ctx }: { ctx: Ctx }) {
         </div>
 
         <div className="relative lg:col-span-6">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-4xl bg-mountain shadow-lift sm:aspect-[5/4]">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-mountain sm:aspect-[5/4]">
             <Photo src={t("home.hero.image")} alt={t("home.hero.alt")} priority sizes="(min-width:1024px) 50vw, 100vw" />
           </div>
-          <div className="absolute -bottom-4 left-4 flex items-center gap-3 rounded-2xl border border-stone-100 bg-white px-4 py-3 shadow-lift dark:border-slate-700 dark:bg-slate-900 sm:-left-5">
+          <div className="mt-4 inline-flex items-center gap-3 rounded-xl border border-stone-200 bg-white px-4 py-3 dark:border-slate-700 dark:bg-slate-900 sm:absolute sm:-bottom-4 sm:left-4 sm:mt-0">
             <IconBubble name="shield" className="!h-10 !w-10" />
             <div>
               <span className="block text-sm font-bold text-mountain dark:text-white">{t("home.safety.1.title")}</span>
-              <span className="block text-xs text-ink-mute">{t("home.safety.2.title")}</span>
+              <span className="block text-xs font-medium text-stone-600 dark:text-slate-300">{t("home.safety.2.title")}</span>
             </div>
           </div>
         </div>
@@ -107,8 +105,8 @@ function Stats({ ctx }: { ctx: Ctx }) {
       { i: "lock", title: isNe ? "एपभित्रै सुरक्षित बुकिङ" : "Safe In-App Booking", sub: isNe ? "इ-सेवा, खल्ती, फोनपे र कार्ड" : "Nepali wallets & global cards" },
     ];
     return (
-      <section className="wrap relative z-10 -mt-2 sm:-mt-4">
-        <div className="grid gap-6 rounded-3xl bg-mountain p-6 text-white shadow-lift sm:grid-cols-3 sm:divide-x sm:divide-white/10 sm:p-8">
+      <section className="wrap py-8">
+        <div className="grid gap-6 rounded-2xl bg-mountain p-6 text-white sm:grid-cols-3 sm:divide-x sm:divide-white/15 sm:p-8">
           {promises.map((p) => (
             <div key={p.title} className="flex items-center gap-4 sm:justify-center sm:px-4">
               <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-brand-light">
@@ -116,7 +114,7 @@ function Stats({ ctx }: { ctx: Ctx }) {
               </span>
               <div>
                 <p className="text-sm font-bold text-white">{p.title}</p>
-                <p className="mt-0.5 text-xs text-slate-300">{p.sub}</p>
+                <p className="mt-0.5 text-xs text-slate-200">{p.sub}</p>
               </div>
             </div>
           ))}
@@ -131,8 +129,8 @@ function Stats({ ctx }: { ctx: Ctx }) {
     { v: siteConfig.stats.tripsBooked, l: t("home.stats.trips"), i: "compass" },
   ];
   return (
-    <section className="wrap relative z-10 -mt-2 sm:-mt-4">
-      <dl className="grid gap-6 rounded-3xl bg-mountain p-6 text-white shadow-lift sm:grid-cols-3 sm:divide-x sm:divide-white/10 sm:p-8">
+    <section className="wrap py-8">
+      <dl className="grid gap-6 rounded-2xl bg-mountain p-6 text-white sm:grid-cols-3 sm:divide-x sm:divide-white/15 sm:p-8">
         {items.map((s) => (
           <div key={s.l} className="flex items-center gap-4 sm:justify-center sm:px-4">
             <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-brand-light">
@@ -140,43 +138,11 @@ function Stats({ ctx }: { ctx: Ctx }) {
             </span>
             <div>
               <dd className="font-display text-3xl font-extrabold tabular-nums">{digits(locale, s.v)}</dd>
-              <dt className="text-sm text-slate-300">{s.l}</dt>
+              <dt className="text-sm text-slate-200">{s.l}</dt>
             </div>
           </div>
         ))}
       </dl>
-    </section>
-  );
-}
-
-function ExplainerSection({ ctx }: { ctx: Ctx }) {
-  const { locale, base } = ctx;
-  const isNe = locale === "ne";
-  return (
-    <section className="section" id="introducing-connect">
-      <div className="wrap">
-        <SectionHead
-          title={isNe ? "कनेक्ट चिन्नुहोस्" : "Meet Connect"}
-          sub={
-            isNe
-              ? "यात्रु र स्थानीय गाइड दुवैका लागि कनेक्ट कसरी चल्छ, अंग्रेजी वा नेपाली अडियोसहित हेर्नुहोस्।"
-              : "See how Connect works for travellers and local guides — narrated in English and Nepali."
-          }
-        />
-        <LazyExplainerVideo locale={locale} />
-        <JsonLd
-          data={{
-            "@context": "https://schema.org",
-            "@type": "VideoObject",
-            name: "Meet Connect — Travel Nepal with Verified Local Guides",
-            description: "Full narrated walkthrough explaining how travellers and verified local guides use Connect across Nepal.",
-            thumbnailUrl: [`${base}${siteConfig.video.en.poster}`],
-            uploadDate: "2026-12-12T00:00:00+05:45",
-            duration: "PT1M44S",
-            contentUrl: `${base}${siteConfig.video.en.src}`,
-          }}
-        />
-      </div>
     </section>
   );
 }
@@ -200,7 +166,7 @@ export function FeatureGrid({ ctx }: { ctx: Ctx }) {
 
 function Features({ ctx }: { ctx: Ctx }) {
   return (
-    <section className="section bg-cream/60 dark:bg-[#0E182B]">
+    <section className="section bg-cream dark:bg-[#0E182B]">
       <div className="wrap">
         <SectionHead title={ctx.t("home.feat.title")} sub={ctx.t("home.feat.sub")} />
         <FeatureGrid ctx={ctx} />
@@ -216,23 +182,12 @@ export function HowBlock({ ctx }: { ctx: Ctx }) {
   return <HowTabs tourist={steps("t")} guide={steps("g")} touristLabel={t("home.how.tab.tourist")} guideLabel={t("home.how.tab.guide")} />;
 }
 
-function How({ ctx }: { ctx: Ctx }) {
-  return (
-    <section className="section">
-      <div className="wrap">
-        <SectionHead title={ctx.t("home.how.title")} sub={ctx.t("home.how.sub")} />
-        <HowBlock ctx={ctx} />
-      </div>
-    </section>
-  );
-}
-
 function Destinations({ ctx, data }: { ctx: Ctx; data: HomeData }) {
   const list = data.destinations.filter((d) => d.featured).slice(0, 4);
   if (!list.length) return null;
 
   return (
-    <section className="section bg-cream/60 dark:bg-[#0E182B]">
+    <section className="section bg-white dark:bg-[#0B1322]">
       <div className="wrap">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
@@ -260,7 +215,7 @@ function GuideBanner({ ctx }: { ctx: Ctx }) {
   return (
     <section className="section !py-12">
       <div className="wrap">
-        <div className="relative grid overflow-hidden rounded-4xl bg-gradient-to-br from-[#D84700] to-[#A83800] text-white shadow-lift lg:grid-cols-2">
+        <div className="relative grid overflow-hidden rounded-2xl bg-[#C94100] text-white lg:grid-cols-2">
           <div className="relative z-10 p-8 sm:p-12">
             <h2 className="h2 !text-white">{t("home.guide.title")}</h2>
             <p className="mt-4 max-w-lg text-lg text-white/90">{t("home.guide.text")}</p>
@@ -312,7 +267,7 @@ export function SafetyGrid({ ctx }: { ctx: Ctx }) {
 function Safety({ ctx }: { ctx: Ctx }) {
   return (
     <>
-      <section className="section bg-brand-soft/50 dark:bg-[#0E182B]">
+      <section className="section bg-cream dark:bg-[#0E182B]">
         <div className="wrap">
           <SectionHead title={ctx.t("home.safety.title")} sub={ctx.t("home.safety.sub")} />
           <SafetyGrid ctx={ctx} />
@@ -350,7 +305,7 @@ export function TestimonialGrid({ ctx, items }: { ctx: Ctx; items: TestimonialDa
             <Icon key={n} name="star" className="h-4 w-4 fill-current" />
           ))}
         </div>
-        <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-stone-600 dark:bg-slate-800 dark:text-slate-300">
+        <span className="rounded-md bg-stone-100 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-stone-700 dark:bg-slate-800 dark:text-slate-200">
           {locale === "ne" ? "नमुना (बेटा)" : "Sample (beta)"}
         </span>
       </div>
@@ -373,7 +328,7 @@ export function TestimonialGrid({ ctx, items }: { ctx: Ctx; items: TestimonialDa
 function Testimonials({ ctx, data }: { ctx: Ctx; data: HomeData }) {
   if (!data.testimonials.length) return null;
   return (
-    <section className="section bg-cream/60 dark:bg-[#0E182B]">
+    <section className="section bg-cream dark:bg-[#0E182B]">
       <div className="wrap">
         <SectionHead title={ctx.t("home.testi.title")} />
         <TestimonialGrid ctx={ctx} items={data.testimonials} />
@@ -426,9 +381,9 @@ export function FinalCta({ ctx }: { ctx: Ctx }) {
   return (
     <section className="section !pt-4">
       <div className="wrap">
-        <div className="relative overflow-hidden rounded-4xl bg-mountain px-6 py-14 text-center text-white shadow-lift sm:px-12 sm:py-20">
+        <div className="relative overflow-hidden rounded-2xl bg-mountain px-6 py-14 text-center text-white sm:px-12 sm:py-16">
           <h2 className="h2 relative !text-white">{t("home.cta.title")}</h2>
-          <p className="relative mx-auto mt-4 max-w-xl text-lg text-slate-300">{t("home.cta.sub")}</p>
+          <p className="relative mx-auto mt-4 max-w-xl text-base text-slate-200 sm:text-lg">{t("home.cta.sub")}</p>
           <div className="relative mt-8 flex justify-center">
             <DownloadButtons t={t} locale={locale} mode={mode} src="final-cta" align="center" showBetaNote variant="brand" />
           </div>
@@ -443,16 +398,11 @@ export function renderHomeSection(id: string, ctx: Ctx, data: HomeData): ReactNo
     case "hero":
       return <Hero ctx={ctx} />;
     case "stats":
-      return (
-        <>
-          <Stats ctx={ctx} />
-          <ExplainerSection ctx={ctx} />
-        </>
-      );
+      return <Stats ctx={ctx} />;
     case "features":
       return <Features ctx={ctx} />;
     case "how":
-      return <How ctx={ctx} />;
+      return null;
     case "destinations":
       return <Destinations ctx={ctx} data={data} />;
     case "guide":

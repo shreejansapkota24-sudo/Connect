@@ -34,13 +34,13 @@ export function ExplainerVideo({ locale }: { locale: Locale }) {
     <div className="mx-auto max-w-4xl">
       {/* Clean English / Nepali video toggle */}
       <div className="mb-4 flex flex-wrap items-center justify-center gap-2">
-        <div className="inline-flex rounded-full border border-stone-200 bg-white p-1 shadow-sm dark:border-slate-700 dark:bg-slate-900" role="group" aria-label="Video language">
+        <div className="inline-flex rounded-xl border border-stone-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-900" role="group" aria-label="Video language">
           <button
             type="button"
             onClick={() => switchLang("en")}
             aria-pressed={videoLang === "en"}
-            className={`min-h-[38px] rounded-full px-4 py-1.5 text-xs font-bold transition sm:text-sm ${
-              videoLang === "en" ? "bg-mountain text-white dark:bg-brand" : "text-stone-600 hover:text-mountain dark:text-slate-300"
+            className={`min-h-[38px] rounded-lg px-4 py-1.5 text-xs font-semibold transition sm:text-sm ${
+              videoLang === "en" ? "bg-mountain text-white dark:bg-brand" : "text-stone-700 hover:text-mountain dark:text-slate-300"
             }`}
           >
             English Video (Audio)
@@ -49,8 +49,8 @@ export function ExplainerVideo({ locale }: { locale: Locale }) {
             type="button"
             onClick={() => switchLang("ne")}
             aria-pressed={videoLang === "ne"}
-            className={`min-h-[38px] rounded-full px-4 py-1.5 text-xs font-bold transition sm:text-sm ${
-              videoLang === "ne" ? "bg-mountain text-white dark:bg-brand" : "text-stone-600 hover:text-mountain dark:text-slate-300"
+            className={`min-h-[38px] rounded-lg px-4 py-1.5 text-xs font-semibold transition sm:text-sm ${
+              videoLang === "ne" ? "bg-mountain text-white dark:bg-brand" : "text-stone-700 hover:text-mountain dark:text-slate-300"
             }`}
           >
             नेपाली भिडियो (अडियो)
@@ -58,8 +58,8 @@ export function ExplainerVideo({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      {/* Rounded 16:9 video player */}
-      <div className="relative aspect-video w-full overflow-hidden rounded-3xl border border-stone-200/80 bg-mountain shadow-lift dark:border-slate-800">
+      {/* Clean rounded 16:9 video player */}
+      <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-stone-200 bg-mountain dark:border-slate-800">
         {!playing ? (
           <button
             type="button"
@@ -114,7 +114,7 @@ export function ExplainerVideo({ locale }: { locale: Locale }) {
       </div>
 
       {video.comingSoon && (
-        <p className="mt-3.5 text-center text-xs font-semibold text-ink-mute">
+        <p className="mt-3.5 text-center text-xs font-semibold text-stone-700 dark:text-slate-300">
           {isNe ? video.badgeNe : video.badgeEn}
         </p>
       )}

@@ -21,8 +21,8 @@ const fallbackTestimonials: TestimonialData[] = [
   {
     id: "t-1",
     name: "Maya L.",
-    roleEn: "Sample feedback (beta) · Traveller",
-    roleNe: "नमुना अनुभव (बेटा) · यात्रु",
+    roleEn: "Sample feedback (beta) | Traveller",
+    roleNe: "नमुना अनुभव (बेटा) | यात्रु",
     quoteEn: "Being able to check verified local guides and plan our Kathmandu days before landing takes all the stress out of arriving.",
     quoteNe: "काठमाडौँ आइपुग्नुअघि नै प्रमाणित स्थानीय गाइड हेरेर यात्राको योजना मिलाउन पाउँदा धेरै ढुक्क लाग्छ।",
     kind: "TOURIST",
@@ -31,8 +31,8 @@ const fallbackTestimonials: TestimonialData[] = [
   {
     id: "t-2",
     name: "Suresh Rai",
-    roleEn: "Sample feedback (beta) · Licensed Guide",
-    roleNe: "नमुना अनुभव (बेटा) · इजाजतप्राप्त गाइड",
+    roleEn: "Sample feedback (beta) | Licensed Guide",
+    roleNe: "नमुना अनुभव (बेटा) | इजाजतप्राप्त गाइड",
     quoteEn: "I set my own daily rate and show my real guide licence up front. It finally feels like a platform built for local guides too.",
     quoteNe: "आफ्नै मूल्य तोक्न र आधिकारिक गाइड इजाजतपत्र सिधै देखाउन पाउँदा स्थानीय गाइडका लागि पनि एकदमै सहज लाग्यो।",
     kind: "GUIDE",
@@ -41,8 +41,8 @@ const fallbackTestimonials: TestimonialData[] = [
   {
     id: "t-3",
     name: "Priya K.",
-    roleEn: "Sample feedback (beta) · Domestic Traveller",
-    roleNe: "नमुना अनुभव (बेटा) · आन्तरिक यात्रु",
+    roleEn: "Sample feedback (beta) | Domestic Traveller",
+    roleNe: "नमुना अनुभव (बेटा) | आन्तरिक यात्रु",
     quoteEn: "Clean Nepali support and upfront cost estimates make planning a weekend trip to Pokhara quick and simple.",
     quoteNe: "नेपाली भाषाको सहज सुविधा र स्पष्ट खर्च अनुमानले पोखराको छोटो यात्रा योजना बनाउन निकै सजिलो भयो।",
     kind: "TOURIST",

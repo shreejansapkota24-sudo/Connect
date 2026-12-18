@@ -95,7 +95,7 @@ export function LeadForm({ type, fields, msgs, compact = false, onDark = false }
                 ) : f.kind === "select" ? (
                   <select id={id} name={f.name} required={f.required} className={inputCls(f.name)} defaultValue="">
                     <option value="" disabled>
-                      —
+                      Select...
                     </option>
                     {f.options?.map((o) => (
                       <option key={o.value} value={o.value}>

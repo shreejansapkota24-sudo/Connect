@@ -97,7 +97,7 @@ export function SmartDownloadButtons({
         </span>
       </a>
     ) : (
-      <a href={hrefFor("android")} rel="nofollow" data-platform="android" data-reco={recoLabel} className={`btn ${pad} shadow-card ${baseBtn}`}>
+      <a href={hrefFor("android")} rel="nofollow" data-platform="android" data-reco={recoLabel} className={`btn ${pad} ${baseBtn}`}>
         <AndroidGlyph className="h-5 w-5" />
         {isNe ? "APK डाउनलोड (बेटा)" : "Download APK (Beta)"}
       </a>
@@ -110,7 +110,7 @@ export function SmartDownloadButtons({
         rel="nofollow"
         data-platform="ios"
         data-reco={recoLabel}
-        className="inline-flex min-h-[48px] items-center gap-3 rounded-xl border border-white/20 bg-black px-4 py-2 text-white shadow-card transition hover:-translate-y-0.5 hover:shadow-lift"
+        className="inline-flex min-h-[48px] items-center gap-3 rounded-xl border border-white/20 bg-black px-4 py-2 text-white transition hover:bg-stone-900"
       >
         <AppleGlyph className="h-7 w-7" />
         <span className="text-left leading-tight">
@@ -119,7 +119,7 @@ export function SmartDownloadButtons({
         </span>
       </a>
     ) : (
-      <a href={hrefFor("ios")} rel="nofollow" data-platform="ios" data-reco={recoLabel} className={`btn ${pad} shadow-card ${baseBtn}`}>
+      <a href={hrefFor("ios")} rel="nofollow" data-platform="ios" data-reco={recoLabel} className={`btn ${pad} ${baseBtn}`}>
         <AppleGlyph className="h-5 w-5" />
         {isNe ? "iOS बेटामा सहभागी हुनुहोस्" : "Join iOS Beta"}
       </a>
@@ -139,10 +139,10 @@ export function SmartDownloadButtons({
             }}
             data-platform="android"
             data-reco={recoLabel}
-            className={`btn ${pad} shadow-card ${baseBtn}`}
+            className={`btn ${pad} ${baseBtn}`}
           >
             <AndroidGlyph className="h-5 w-5" />
-            {isNe ? "APK छिट्टै आउँदैछ · सूचित गर्नुहोस्" : "APK coming soon · Notify me"}
+            {isNe ? "APK छिट्टै आउँदैछ | सूचित गर्नुहोस्" : "APK coming soon | Notify me"}
           </button>
         )}
 

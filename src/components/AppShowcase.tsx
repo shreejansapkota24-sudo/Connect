@@ -14,14 +14,14 @@ export function AppShowcase({ locale }: { locale: Locale }) {
   const isNe = locale === "ne";
 
   return (
-    <div className="mt-16 overflow-hidden rounded-4xl border border-stone-200/80 bg-gradient-to-br from-cream via-white to-brand-soft/40 p-6 shadow-card dark:border-slate-800 dark:from-[#101C30] dark:via-[#0E182A] dark:to-[#161D2E] sm:p-10">
+    <div className="mt-14 overflow-hidden rounded-2xl border border-stone-200 bg-white p-6 dark:border-slate-800 dark:bg-[#101C30] sm:p-10">
       <div className="grid items-center gap-10 lg:grid-cols-12">
         <div className="lg:col-span-6">
           <span className="eyebrow">
             <Icon name="smartphone" className="h-3.5 w-3.5" />
             {isNe ? "एपको झलक" : "App Preview"}
           </span>
-          <h3 className="mt-4 text-2xl font-extrabold tracking-tight sm:text-3xl">
+          <h3 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">
             {view === "user"
               ? isNe
                 ? "प्रमाणित गाइड छान्नुहोस्, सिधै कुरा गर्नुहोस्"
@@ -34,18 +34,18 @@ export function AppShowcase({ locale }: { locale: Locale }) {
             {view === "user"
               ? isNe
                 ? "हरेक गाइडको परिचयपत्र र इजाजतपत्र हाम्रो टोलीले जाँचेको हुन्छ। व्यक्तिगत फोन नम्बर नदिई एपभित्रै यात्रा तय गर्नुहोस्।"
-                : "See verified ID status, spoken languages, and real traveller reviews on every profile — and keep your route and booking record right inside Connect."
+                : "See verified ID status, spoken languages, and real traveller reviews on every profile, and keep your route and booking record right inside Connect."
               : isNe
                 ? "टोलीबाट कागजात प्रमाणित भएपछि आफ्नै मूल्य तोकेर टुर राख्नुहोस् र नेपालभरका यात्रुसँग सिधै जोडिनुहोस्।"
                 : "Once your ID and guide licence are verified by our team, set your own daily rates and reply to direct booking enquiries from travellers."}
           </p>
 
-          <div className="mt-6 inline-flex rounded-full border border-stone-200 bg-white p-1 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+          <div className="mt-6 inline-flex rounded-xl border border-stone-200 bg-stone-50 p-1 dark:border-slate-700 dark:bg-slate-900">
             <button
               type="button"
               onClick={() => setView("user")}
-              className={`min-h-[40px] rounded-full px-5 py-2 text-xs font-bold transition sm:text-sm ${
-                view === "user" ? "bg-mountain text-white shadow-sm dark:bg-white dark:text-mountain" : "text-stone-600 hover:text-mountain dark:text-slate-300"
+              className={`min-h-[40px] rounded-lg px-4 py-2 text-xs font-semibold transition sm:text-sm ${
+                view === "user" ? "bg-mountain text-white dark:bg-white dark:text-mountain" : "text-stone-700 hover:text-mountain dark:text-slate-300"
               }`}
             >
               Connect User
@@ -53,8 +53,8 @@ export function AppShowcase({ locale }: { locale: Locale }) {
             <button
               type="button"
               onClick={() => setView("guide")}
-              className={`min-h-[40px] rounded-full px-5 py-2 text-xs font-bold transition sm:text-sm ${
-                view === "guide" ? "bg-brand text-white shadow-sm" : "text-stone-600 hover:text-mountain dark:text-slate-300"
+              className={`min-h-[40px] rounded-lg px-4 py-2 text-xs font-semibold transition sm:text-sm ${
+                view === "guide" ? "bg-[#C94100] text-white" : "text-stone-700 hover:text-mountain dark:text-slate-300"
               }`}
             >
               Connect Guide
@@ -62,11 +62,11 @@ export function AppShowcase({ locale }: { locale: Locale }) {
           </div>
 
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href={href(locale, "/download")} className="btn btn-primary !px-5 !py-2.5 text-sm">
+            <Link href={href(locale, "/download")} className="btn btn-primary text-sm">
               {isNe ? "एप डाउनलोड हेर्नुहोस्" : "Download the App"}
               <Icon name="arrow" className="h-4 w-4" />
             </Link>
-            <Link href={href(locale, view === "user" ? "/tourists" : "/guides")} className="btn btn-outline !px-5 !py-2.5 text-sm">
+            <Link href={href(locale, view === "user" ? "/tourists" : "/guides")} className="btn btn-outline text-sm">
               {isNe ? "थप विवरण" : "Explore features"}
             </Link>
           </div>
@@ -74,7 +74,7 @@ export function AppShowcase({ locale }: { locale: Locale }) {
 
         {/* Phone mockup showing generated placeholder UI screenshots */}
         <div className="flex justify-center gap-4 lg:col-span-6">
-          <div className="w-[240px] overflow-hidden rounded-[2.2rem] border-[6px] border-mountain bg-mountain shadow-lift sm:w-[270px]">
+          <div className="w-[240px] overflow-hidden rounded-2xl border-[5px] border-mountain bg-mountain sm:w-[270px]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={view === "user" ? "/screenshots/user-home.png" : "/screenshots/guide-dashboard.png"}
@@ -86,7 +86,7 @@ export function AppShowcase({ locale }: { locale: Locale }) {
             />
           </div>
           {view === "user" && (
-            <div className="hidden w-[220px] translate-y-6 overflow-hidden rounded-[2rem] border-[6px] border-mountain bg-mountain shadow-lift sm:block">
+            <div className="hidden w-[220px] translate-y-4 overflow-hidden rounded-2xl border-[5px] border-mountain bg-mountain sm:block">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/screenshots/user-chat.png"

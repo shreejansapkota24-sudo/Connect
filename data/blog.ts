@@ -7,7 +7,7 @@ export const STARTER_POSTS: PostData[] = [
     slug: "nepal-trekking-permits-tims-and-park-fees",
     titleEn: "Nepal Trekking Permits Explained: TIMS, ACAP & National Park Fees",
     titleNe: "नेपाल ट्रेकिङ अनुमति (TIMS र राष्ट्रिय निकुञ्ज शुल्क) गाइड",
-    excerptEn: "Everything travellers need to know about trekking permits in Annapurna, Everest, Langtang and Chitwan — where to get them and how a local guide helps.",
+    excerptEn: "Everything travellers need to know about trekking permits in Annapurna, Everest, Langtang and Chitwan, where to get them, and how a local guide helps.",
     excerptNe: "अन्नपूर्ण, सगरमाथा, लाङटाङ र चितवनमा चाहिने ट्रेकिङ अनुमति कहाँ र कसरी लिने भन्ने सम्पूर्ण जानकारी।",
     bodyEn: `Planning a trek in Nepal means arranging the right conservation and national park permits before hitting the trail.
 
@@ -47,8 +47,8 @@ export const STARTER_POSTS: PostData[] = [
     slug: "best-time-to-visit-nepal",
     titleEn: "Best Time to Visit Nepal: Season-by-Season Weather Guide",
     titleNe: "नेपाल भ्रमण गर्ने उत्तम समय: मौसमअनुसार गाइड",
-    excerptEn: "Autumn skies, spring rhododendrons, quiet winter valleys or lush monsoon trips — pick the right season for your Nepal itinerary.",
-    excerptNe: "शरदको सफा आकाश, वसन्तको गुराँस, शान्त हिउँद वा हरियाली वर्षा — तपाईंको यात्राका लागि कुन मौसम उत्तम छ?",
+    excerptEn: "Autumn skies, spring rhododendrons, quiet winter valleys or lush monsoon trips. Pick the right season for your Nepal itinerary.",
+    excerptNe: "शरदको सफा आकाश, वसन्तको गुराँस, शान्त हिउँद वा हरियाली वर्षा, तपाईंको यात्राका लागि कुन मौसम उत्तम छ?",
     bodyEn: `Nepal's geography stretches from 150 m in the Terai to 8,848 m in the Himalayas, so there is always somewhere rewarding to visit.
 
 ## Autumn (Late September – November)
@@ -132,10 +132,10 @@ export const STARTER_POSTS: PostData[] = [
 - Persistent headache, loss of appetite, nausea, unusual fatigue or trouble sleeping.
 
 ## Golden rules of safe acclimatisation
-1. **Climb high, sleep low** — after 3,000 m, aim to increase sleeping altitude by no more than 300–500 m per day, with a rest day every ~1,000 m gained.
-2. **Walk slowly ("bistarai, bistarai")** — rushing is the #1 cause of altitude trouble.
-3. **Hydrate well** — drink 3–4 litres of water or warm tea daily and avoid alcohol while ascending.
-4. **Never ascend with worsening symptoms** — if symptoms don't improve after rest, **descend immediately**.
+1. **Climb high, sleep low**: after 3,000 m, aim to increase sleeping altitude by no more than 300 to 500 m per day, with a rest day every ~1,000 m gained.
+2. **Walk slowly ("bistarai, bistarai")**: rushing is the #1 cause of altitude trouble.
+3. **Hydrate well**: drink 3 to 4 litres of water or warm tea daily and avoid alcohol while ascending.
+4. **Never ascend with worsening symptoms**: if symptoms don't improve after rest, **descend immediately**.
 
 ## Travel insurance & verified guides
 - Ensure your travel insurance explicitly covers trekking altitude (e.g. up to 5,500 m) and helicopter evacuation.
@@ -146,10 +146,10 @@ export const STARTER_POSTS: PostData[] = [
 - लगातार टाउको दुख्नु, भोक नलाग्नु, वाकवाकी, असामान्य थकान वा निद्रा नलाग्नु।
 
 ## सुरक्षित नियमहरू
-१. **बिस्तारै हिँड्नुहोस्** — हतार गर्नु लेक लाग्ने मुख्य कारण हो।
-२. **पर्याप्त पानी र झोलिलो पदार्थ** (दैनिक ३–४ लिटर) पिउनुहोस् र उकालोमा मदिरा नखानुहोस्।
-३. ३,००० मिटरमाथि दैनिक ३००–५०० मिटरभन्दा बढी उचाइमा नसुत्नुहोस्।
-४. लक्षण बढेमा कहिल्यै माथि नजानुहोस् — **तुरुन्त तल झर्नुहोस्**।`,
+१. **बिस्तारै हिँड्नुहोस्**: हतार गर्नु लेक लाग्ने मुख्य कारण हो।
+२. **पर्याप्त पानी र झोलिलो पदार्थ** (दैनिक ३ देखि ४ लिटर) पिउनुहोस् र उकालोमा मदिरा नखानुहोस्।
+३. ३,००० मिटरमाथि दैनिक ३०० देखि ५०० मिटरभन्दा बढी उचाइमा नसुत्नुहोस्।
+४. लक्षण बढेमा कहिल्यै माथि नजानुहोस्, **तुरुन्त तल झर्नुहोस्**।`,
     imageUrl: "/images/hero.jpg",
     category: "Safety",
     publishedAt: "2026-12-05T06:00:00.000Z",

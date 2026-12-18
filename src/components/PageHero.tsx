@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 export function PageHero({ eyebrow, title, sub, children, align = "left" }: { eyebrow?: string; title: string; sub?: string; children?: ReactNode; align?: "left" | "center" }) {
   return (
-    <section className="relative overflow-hidden border-b border-stone-100 bg-gradient-to-b from-brand-soft/60 via-white to-white dark:border-slate-800 dark:from-[#0E182B] dark:via-[#0B1322] dark:to-[#0B1322]">
+    <section className="border-b border-stone-200 bg-cream dark:border-slate-800 dark:bg-[#0E182B]">
       <div className={`wrap relative py-14 sm:py-20 ${align === "center" ? "text-center" : ""}`}>
         {eyebrow && <span className="eyebrow mb-4">{eyebrow}</span>}
         <h1 className={`h1 max-w-4xl ${align === "center" ? "mx-auto" : ""}`}>{title}</h1>

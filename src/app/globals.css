@@ -11,8 +11,8 @@
   --surface: #ffffff;
   --surface-alt: #faf7f2;
   --ink: 28 25 23;
-  --ink-soft: 87 83 78;
-  --ink-mute: 120 113 108;
+  --ink-soft: 68 64 60;
+  --ink-mute: 71 85 105;
 }
 
 .dark {
@@ -20,23 +20,10 @@
   --surface-alt: #101c30;
   --ink: 248 250 252;
   --ink-soft: 203 213 225;
-  --ink-mute: 148 163 184;
+  --ink-mute: 186 198 214;
   --brand-soft: 42 22 14;
   --brand-light: 78 35 16;
   --brand-deeper: 255 150 96;
-}
-
-/* Pre-hydration splash shield: matches pure-white landscape logo intro seamlessly before mount */
-html[data-splash="active"] body {
-  overflow: hidden;
-}
-html[data-splash="active"]::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 95;
-  background: #ffffff;
-  pointer-events: all;
 }
 
 @layer base {
@@ -44,10 +31,12 @@ html[data-splash="active"]::after {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
     overflow-x: clip;
+    font-family: var(--font-sans), var(--font-deva), system-ui, -apple-system, sans-serif;
   }
   body {
     @apply bg-white font-sans text-ink antialiased transition-colors duration-200 dark:bg-[#0B1322] dark:text-slate-100;
     overflow-x: clip;
+    font-family: var(--font-sans), var(--font-deva), system-ui, -apple-system, sans-serif;
   }
   html[lang="ne"] body {
     line-height: 1.75;
@@ -85,44 +74,44 @@ html[data-splash="active"]::after {
 
 @layer components {
   .wrap {
-    @apply mx-auto w-full max-w-7xl px-4 sm:px-8;
+    @apply mx-auto w-full max-w-[1160px] px-4 sm:px-6 lg:px-8;
   }
   .section {
-    @apply py-14 sm:py-20;
+    @apply py-16 sm:py-20;
   }
   .eyebrow {
-    @apply inline-flex items-center gap-2 rounded-full border border-brand/20 bg-brand-soft px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-brand-deeper shadow-sm dark:border-brand/35 dark:bg-brand/15 dark:text-orange-300;
+    @apply inline-flex items-center gap-2 rounded-md border border-brand/25 bg-brand-soft px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand-deeper dark:border-brand/35 dark:bg-brand/15 dark:text-orange-300;
   }
   .h1 {
-    @apply font-display text-3xl leading-[1.08] tracking-[-0.03em] sm:text-5xl lg:text-[3.55rem];
+    @apply font-display text-3xl font-extrabold leading-[1.12] tracking-[-0.025em] sm:text-5xl;
   }
   .h2 {
-    @apply font-display text-2xl leading-[1.15] tracking-[-0.025em] sm:text-4xl lg:text-[2.5rem];
+    @apply font-display text-2xl font-bold leading-[1.18] tracking-[-0.02em] sm:text-[2.25rem];
   }
   .lead {
-    @apply text-base leading-relaxed text-ink-soft sm:text-xl;
+    @apply text-base leading-relaxed text-ink-soft sm:text-lg;
   }
-  /* High-contrast accessible buttons (min 44px touch target) */
+  /* Consistent rounded-rectangle button system (min 44px touch target) */
   .btn {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-6 py-3 text-base font-semibold transition-all duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60 sm:text-base;
   }
   .btn-primary {
-    @apply bg-[#C94100] text-white shadow-glow hover:-translate-y-0.5 hover:bg-[#AD3700] hover:shadow-lift;
+    @apply bg-[#C94100] text-white hover:bg-[#AD3700];
   }
   .btn-dark {
-    @apply bg-mountain text-white shadow-card hover:-translate-y-0.5 hover:bg-mountain-deep hover:shadow-lift dark:bg-white dark:text-mountain dark:hover:bg-cream;
+    @apply bg-mountain text-white hover:bg-mountain-deep dark:bg-white dark:text-mountain dark:hover:bg-cream;
   }
   .btn-outline {
-    @apply border border-stone-300 bg-white text-mountain shadow-sm hover:-translate-y-0.5 hover:border-brand/60 hover:bg-brand-soft/40 hover:text-brand-deeper dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-brand;
+    @apply border border-stone-300 bg-white text-mountain hover:border-mountain hover:bg-stone-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-brand;
   }
   .btn-white {
-    @apply bg-white text-[#A83800] shadow-card hover:-translate-y-0.5 hover:bg-cream hover:shadow-lift;
+    @apply bg-white text-[#A83800] hover:bg-cream;
   }
   .card {
-    @apply rounded-3xl border border-stone-200/80 bg-white p-6 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-lift dark:border-slate-800 dark:bg-[#101C30];
+    @apply rounded-2xl border border-stone-200 bg-white p-6 transition-colors duration-150 hover:border-stone-300 dark:border-slate-800 dark:bg-[#101C30];
   }
   .field {
-    @apply min-h-[46px] w-full rounded-2xl border border-stone-300 bg-white px-4 py-3 text-base text-stone-900 placeholder:text-stone-400 transition focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500;
+    @apply min-h-[46px] w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-base text-stone-900 placeholder:text-stone-500 transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400;
   }
   .label {
     @apply mb-1.5 block text-sm font-semibold text-stone-700 dark:text-slate-200;

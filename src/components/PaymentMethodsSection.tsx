@@ -14,8 +14,8 @@ export function PaymentMethodsSection({ locale }: { locale: Locale }) {
     <section className="border-y border-stone-200/70 bg-white py-12 dark:border-slate-800 dark:bg-[#0B1322]">
       <div className="wrap">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-ink-mute">
-            {isNe ? "स्वीकार गरिने भुक्तानी · एपभित्र" : "Accepted Payments · In-App"}
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-stone-600 dark:text-slate-300">
+            {isNe ? "स्वीकार गरिने भुक्तानी | एपभित्र" : "Accepted Payments | In-App"}
           </p>
           <p className="mt-2 text-sm text-ink-soft">
             {isNe

@@ -28,7 +28,7 @@ export const CONTENT = {
   "common.ios": ["Download for iOS", "iOS का लागि डाउनलोड"],
   "common.recommended": ["Recommended for your device", "तपाईंको फोनका लागि उपयुक्त"],
   "common.scan": ["Scan to get Connect on your phone", "फोनमा एप राख्न स्क्यान गर्नुहोस्"],
-  "common.betaNote": ["Early beta build — preview release", "प्रारम्भिक बेटा संस्करण"],
+  "common.betaNote": ["Early beta build | preview release", "प्रारम्भिक बेटा संस्करण"],
   "common.learnMore": ["Learn more", "थप जान्नुहोस्"],
   "common.seeAll": ["View all", "सबै हेर्नुहोस्"],
   "common.readMore": ["Read more", "थप पढ्नुहोस्"],
@@ -80,7 +80,7 @@ export const CONTENT = {
   "home.feat.title": ["Built for every trip in Nepal", "नेपालको हरेक यात्राका लागि तयार"],
   "home.feat.sub": ["Simple tools that keep travellers and local guides on the same page.", "यात्रु र स्थानीय गाइड दुवैलाई सहज हुने सरल सुविधाहरू।"],
   "home.feat.1.title": ["Verified local guides", "प्रमाणित स्थानीय गाइड"],
-  "home.feat.1.text": ["Filter guides by region, language, and speciality — every profile is checked by our team.", "ठाउँ, भाषा र अनुभवअनुसार गाइड छान्नुहोस् — हरेक प्रोफाइल हाम्रो टोलीले जाँचेको हुन्छ।"],
+  "home.feat.1.text": ["Filter guides by region, language, and speciality. Every profile is checked by our team.", "ठाउँ, भाषा र अनुभवअनुसार गाइड छान्नुहोस्। हरेक प्रोफाइल हाम्रो टोलीले जाँचेको हुन्छ।"],
   "home.feat.2.title": ["Private or group tours", "निजी वा समूह यात्रा"],
   "home.feat.2.text": ["Plan a private trip at your pace or join a small group heading the same way.", "आफ्नै तालिकामा निजी यात्रा बनाउनुहोस् वा सँगै जाने समूहमा जोडिनुहोस्।"],
   "home.feat.3.title": ["Direct in-app chat", "एपभित्रै सिधै च्याट"],
@@ -88,7 +88,7 @@ export const CONTENT = {
   "home.feat.4.title": ["Protected bookings", "सुरक्षित बुकिङ"],
   "home.feat.4.text": ["Confirm dates, itinerary, and payment terms clearly inside the app.", "मिति, यात्रा तालिका र भुक्तानीको स्पष्ट विवरणसहित एपभित्रै बुकिङ पक्का गर्नुहोस्।"],
   "home.feat.5.title": ["Fair, direct pricing", "स्पष्ट र उचित मूल्य"],
-  "home.feat.5.text": ["Discuss your trip and agree on a price directly with your guide — zero middlemen.", "बिचौलिया बिना गाइडसँग सिधै कुरा गरेर दुवैलाई मिल्ने मूल्य तय गर्नुहोस्।"],
+  "home.feat.5.text": ["Discuss your trip and agree on a price directly with your guide, zero middlemen.", "बिचौलिया बिना गाइडसँग सिधै कुरा गरेर दुवैलाई मिल्ने मूल्य तय गर्नुहोस्।"],
   "home.feat.6.title": ["Real traveller reviews", "वास्तविक यात्रु समीक्षा"],
   "home.feat.6.text": ["Read honest ratings from people who actually walked the trail.", "यात्रा गरिसकेका यात्रुहरूको वास्तविक अनुभव र रेटिङ हेर्नुहोस्।"],
   "home.how.title": ["Simple from start to finish", "सुरुदेखि अन्त्यसम्म एकदमै सहज"],
@@ -140,7 +140,7 @@ export const CONTENT = {
 
   // ───────────────────────── tourists ─────────────────────────
   "tourists.title": ["Connect for Travellers", "यात्रुका लागि Connect"],
-  "tourists.sub": ["See Nepal with verified local guides — clear prices, real reviews, zero guesswork.", "प्रमाणित स्थानीय गाइडसँग वास्तविक नेपाल घुम्नुहोस् — स्पष्ट मूल्य र ढुक्कको यात्रा।"],
+  "tourists.sub": ["See Nepal with verified local guides, clear prices, real reviews, and zero guesswork.", "प्रमाणित स्थानीय गाइडसँग वास्तविक नेपाल घुम्नुहोस्, स्पष्ट मूल्य र ढुक्कको यात्रा।"],
   "tourists.features": ["Everything inside Connect User", "Connect User एपका सुविधाहरू"],
   "tourists.booking": ["How booking works in the app", "एपभित्र बुकिङ कसरी हुन्छ"],
   "tourists.cta": ["Get Connect User", "Connect User पाउनुहोस्"],
@@ -164,7 +164,7 @@ export const CONTENT = {
   "guides.req.2": ["Trekking or tourist guide licence (where applicable)", "ट्रेकिङ वा पर्यटक गाइड इजाजतपत्र (लागू हुने क्षेत्रमा)"],
   "guides.req.3": ["A clear, recent profile photo", "स्पष्ट र हालसालैको प्रोफाइल फोटो"],
   "guides.req.4": ["Languages spoken and regions you guide in", "तपाईंले बोल्ने भाषा र काम गर्ने क्षेत्र"],
-  "guides.req.note": ["Guide accounts unlock tour publishing once our team verifies your documents.", "हाम्रो टोलीले कागजात प्रमाणित गरेपछि मात्र गाइड खाताबाट टुर राख्न मिल्छ।"],
+  "guides.req.note": ["Guide accounts open tour publishing once our team verifies your documents.", "हाम्रो टोलीले कागजात प्रमाणित गरेपछि मात्र गाइड खाताबाट टुर राख्न मिल्छ।"],
   "guides.steps.title": ["Start in five simple steps", "पाँच सजिला चरणमा सुरु गर्नुहोस्"],
   "guides.step.1": ["Download Connect Guide", "Connect Guide डाउनलोड गर्नुहोस्"],
   "guides.step.2": ["Create your profile", "प्रोफाइल बनाउनुहोस्"],
@@ -173,7 +173,7 @@ export const CONTENT = {
   "guides.step.5": ["Publish tours & earn", "टुर राख्नुहोस् र कमाउनुहोस्"],
   "guides.cta": ["Get Connect Guide", "Connect Guide पाउनुहोस्"],
   "guides.prereg.title": ["Pre-register as a guide", "गाइडका लागि पूर्व-दर्ता गर्नुहोस्"],
-  "guides.prereg.sub": ["Leave your details and our onboarding team will reach out as soon as verification opens.", "आफ्नो विवरण छोड्नुहोस् — दर्ता खुल्नेबित्तिकै हाम्रो टोलीले सम्पर्क गर्नेछ।"],
+  "guides.prereg.sub": ["Leave your details and our onboarding team will reach out as soon as verification opens.", "आफ्नो विवरण छोड्नुहोस्, दर्ता खुल्नेबित्तिकै हाम्रो टोलीले सम्पर्क गर्नेछ।"],
   "guides.faq": ["Guide questions", "गाइड सम्बन्धी प्रश्न"],
 
   // ───────────────────────── how it works ─────────────────────────
@@ -201,8 +201,8 @@ export const CONTENT = {
 
   // ───────────────────────── download ─────────────────────────
   "download.title": ["Get the Connect apps", "Connect एप डाउनलोड गर्नुहोस्"],
-  "download.sub": ["Two focused apps — one for travellers, one for local guides.", "दुईवटा सहज एप — एउटा यात्रुका लागि, अर्को स्थानीय गाइडका लागि।"],
-  "download.test.banner": ["Our apps are preparing for launch. Leave your email below and we'll send your download link first.", "हाम्रो एप छिट्टै आउँदैछ। तल इमेल छोड्नुहोस् — डाउनलोड खुल्नेबित्तिकै हामी तपाईंलाई पठाउनेछौं।"],
+  "download.sub": ["Two focused apps | one for travellers, one for local guides.", "दुईवटा सहज एप | एउटा यात्रुका लागि, अर्को स्थानीय गाइडका लागि।"],
+  "download.test.banner": ["Our apps are preparing for launch. Leave your email below and we'll send your download link first.", "हाम्रो एप छिट्टै आउँदैछ। तल इमेल छोड्नुहोस्, डाउनलोड खुल्नेबित्तिकै हामी तपाईंलाई पठाउनेछौं।"],
   "download.version": ["Version", "संस्करण"],
   "download.size": ["Size", "आकार"],
   "download.updated": ["Last updated", "अन्तिम अपडेट"],
@@ -216,7 +216,7 @@ export const CONTENT = {
   // ───────────────────────── beta ─────────────────────────
   "beta.title": ["Early beta access", "बेटा परीक्षण"],
   "beta.sub": ["Test Connect before public launch and share honest feedback with our team.", "सार्वजनिक लन्चअघि नै कनेक्ट प्रयोग गरेर हामीलाई सुझाव दिनुहोस्।"],
-  "beta.disclaimer": ["Beta builds are early previews and may have rough edges. Please avoid relying on preview builds for real trips.", "बेटा संस्करण परीक्षणका लागि मात्र हुन् — वास्तविक यात्रामा पूर्ण भर नपर्नुहोला।"],
+  "beta.disclaimer": ["Beta builds are early previews and may have rough edges. Please avoid relying on preview builds for real trips.", "बेटा संस्करण परीक्षणका लागि मात्र हुन्, वास्तविक यात्रामा पूर्ण भर नपर्नुहोला।"],
   "beta.latest": ["Latest builds", "पछिल्ला संस्करण"],
   "beta.build": ["Build", "बिल्ड"],
   "beta.released": ["Released", "जारी मिति"],
@@ -238,10 +238,10 @@ export const CONTENT = {
   "beta.ios.invite.sub": ["Share the email linked to your Apple ID and we'll add you to TestFlight.", "आफ्नो Apple ID इमेल दिनुहोस्, हामी तपाईंलाई TestFlight मा थप्नेछौं।"],
   "beta.eas": ["Internal testers: Expo/EAS build", "आन्तरिक परीक्षक: Expo/EAS बिल्ड"],
   "beta.feedback.title": ["Report a bug or share feedback", "बग रिपोर्ट वा सुझाव पठाउनुहोस्"],
-  "beta.feedback.sub": ["Spotted something odd? Tell us what happened — screenshots help.", "कुनै समस्या देखियो? छोटकरीमा लेख्नुहोस्, स्क्रिनसट भए अझ सजिलो हुन्छ।"],
+  "beta.feedback.sub": ["Spotted something odd? Tell us what happened, screenshots help.", "कुनै समस्या देखियो? छोटकरीमा लेख्नुहोस्, स्क्रिनसट भए अझ सजिलो हुन्छ।"],
   "beta.gate.title": ["Invite code required", "निमन्त्रणा कोड आवश्यक छ"],
   "beta.gate.text": ["Enter your tester code to view beta builds.", "बेटा बिल्ड हेर्न आफ्नो परीक्षक कोड राख्नुहोस्।"],
-  "beta.gate.button": ["Unlock", "खोल्नुहोस्"],
+  "beta.gate.button": ["Open", "खोल्नुहोस्"],
   "beta.gate.wrong": ["That code doesn't match.", "यो कोड मिलेन।"],
   "beta.hidden": ["Beta testing has wrapped up. Download Connect from the official app stores.", "बेटा परीक्षण सकिएको छ। अब आधिकारिक एप स्टोरबाट Connect डाउनलोड गर्नुहोस्।"],
 
@@ -263,12 +263,12 @@ export const CONTENT = {
 
   // ───────────────────────── about ─────────────────────────
   "about.title": ["About Connect", "Connect को बारेमा"],
-  "about.sub": ["Built in Nepal to connect travellers with verified local guides — fairly and directly.", "यात्रु र प्रमाणित स्थानीय गाइडलाई सिधै र निष्पक्ष रूपमा जोड्ने नेपाली प्लेटफर्म।"],
+  "about.sub": ["Built in Nepal to connect travellers with verified local guides, fairly and directly.", "यात्रु र प्रमाणित स्थानीय गाइडलाई सिधै र निष्पक्ष रूपमा जोड्ने नेपाली प्लेटफर्म।"],
   "about.image": ["/images/about.jpg", "/images/about.jpg", "image"],
   "about.mission.title": ["Why we're building Connect", "हाम्रो लक्ष्य"],
   "about.mission.text": ["Every trip in Nepal is better with someone who truly knows the place. We're making it effortless to find a verified local guide and fair for guides to grow their own business.", "नेपाल चिनेको र माया गर्ने स्थानीय मानिससँगको यात्रा सधैं यादगार हुन्छ। भरपर्दो गाइड भेट्न सजिलो बनाउनु र स्थानीय गाइडलाई उचित अवसर दिनु नै हाम्रो लक्ष्य हो।", "long"],
   "about.story.title": ["Our story", "हाम्रो सुरुवात"],
-  "about.story.text": ["Travellers in Nepal often struggle to tell who is licensed and trustworthy, while skilled local guides rely on word of mouth or steep agency commissions. Connect puts both sides in direct touch — verified, transparent, and mobile-first.", "यात्रुलाई भरपर्दो र इजाजतप्राप्त गाइड चिन्न गाह्रो हुने, अनि दक्ष गाइडले बिचौलिया बिना काम पाउन संघर्ष गर्नुपर्ने अवस्था देखेर कनेक्ट सुरु भएको हो। अब दुवै पक्ष एउटै भरपर्दो एपमा सिधै जोडिन सक्छन्।", "long"],
+  "about.story.text": ["Travellers in Nepal often struggle to tell who is licensed and trustworthy, while skilled local guides rely on word of mouth or steep agency commissions. Connect puts both sides in direct touch, verified, transparent, and mobile-first.", "यात्रुलाई भरपर्दो र इजाजतप्राप्त गाइड चिन्न गाह्रो हुने, अनि दक्ष गाइडले बिचौलिया बिना काम पाउन संघर्ष गर्नुपर्ने अवस्था देखेर कनेक्ट सुरु भएको हो। अब दुवै पक्ष एउटै भरपर्दो एपमा सिधै जोडिन सक्छन्।", "long"],
   "about.team.title": ["The team", "हाम्रो टोली"],
   "about.team.1.name": ["Team member", "टोली सदस्य"],
   "about.team.1.role": ["Role", "भूमिका"],
@@ -293,7 +293,7 @@ export const CONTENT = {
 
   // ───────────────────────── contact ─────────────────────────
   "contact.title": ["Talk to us", "हामीसँग कुरा गर्नुहोस्"],
-  "contact.sub": ["Questions, guide onboarding, or partnership ideas — drop us a line.", "प्रश्न, गाइड दर्ता वा साझेदारीको कुरा — हामीलाई सिधै लेख्नुहोस्।"],
+  "contact.sub": ["Questions, guide onboarding, or partnership ideas? Drop us a line.", "प्रश्न, गाइड दर्ता वा साझेदारीको कुरा, हामीलाई सिधै लेख्नुहोस्।"],
   "contact.email": ["Email", "इमेल"],
   "contact.phone": ["Phone", "फोन"],
   "contact.address": ["Office", "ठेगाना"],
@@ -319,7 +319,7 @@ export const CONTENT = {
   "form.screenshot": ["Screenshot (optional, max 5 MB)", "स्क्रिनसट (ऐच्छिक, अधिकतम ५ MB)"],
   "form.submit": ["Send message", "पठाउनुहोस्"],
   "form.sending": ["Sending…", "पठाउँदै…"],
-  "form.success": ["Got it — thanks! Our team has received your message and will reply soon.", "धन्यवाद! तपाईंको सन्देश प्राप्त भयो — हाम्रो टोलीले छिट्टै जवाफ दिनेछ।"],
+  "form.success": ["Got it, thanks! Our team has received your message and will reply soon.", "धन्यवाद! तपाईंको सन्देश प्राप्त भयो, हाम्रो टोलीले छिट्टै जवाफ दिनेछ।"],
   "form.error": ["Couldn't send that. Please double-check the fields and try again.", "पठाउन सकिएन। कृपया विवरण जाँचेर फेरि प्रयास गर्नुहोस्।"],
   "form.ratelimit": ["Too many requests right now. Please try again in a few minutes.", "धेरै प्रयास भए। कृपया केही मिनेटपछि फेरि प्रयास गर्नुहोस्।"],
   "form.required": ["required", "आवश्यक"],

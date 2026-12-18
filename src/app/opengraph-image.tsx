@@ -59,7 +59,7 @@ export default function OpenGraphImage() {
             Explore Nepal with a local you can trust.
           </div>
           <div style={{ fontSize: 28, color: "#CBD5E1", maxWidth: 880 }}>
-            Verified local guides · Direct price negotiation · Secure in-app booking · English & नेपाली
+            Verified local guides | Direct price negotiation | Secure in-app booking | English & नेपाली
           </div>
         </div>
 
