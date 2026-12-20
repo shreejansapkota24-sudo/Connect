@@ -100,9 +100,9 @@ function Stats({ ctx }: { ctx: Ctx }) {
 
   if (!siteConfig.stats.showStats) {
     const promises = [
-      { i: "shield", title: isNe ? "प्रमाणित स्थानीय गाइड" : "Verified Local Guides", sub: isNe ? "परिचय र इजाजतपत्र प्रत्यक्ष जाँच" : "ID & licence checked by our team" },
+      { i: "shield", title: isNe ? "प्रमाणित स्थानीय गाइड" : "Verified Local Guides", sub: isNe ? "परिचय र इजाजतपत्र प्रत्यक्ष जाँच" : "ID and licence checked by our team" },
       { i: "tag", title: isNe ? "स्पष्ट र उचित मूल्य" : "Direct, Fair Pricing", sub: isNe ? "बिचौलिया बिना सिधै सहमति" : "Agree your rate directly in-app" },
-      { i: "lock", title: isNe ? "एपभित्रै सुरक्षित बुकिङ" : "Safe In-App Booking", sub: isNe ? "इ-सेवा, खल्ती, फोनपे र कार्ड" : "Nepali wallets & global cards" },
+      { i: "lock", title: isNe ? "एपभित्रै सुरक्षित बुकिङ" : "Safe In-App Booking", sub: isNe ? "इ-सेवा, खल्ती, मोबाइल बैंकिङ र कार्ड" : "eSewa, Khalti, Mobile Banking and cards" },
     ];
     return (
       <section className="wrap py-8">
@@ -189,20 +189,24 @@ function Destinations({ ctx, data }: { ctx: Ctx; data: HomeData }) {
   return (
     <section className="section bg-white dark:bg-[#0B1322]">
       <div className="wrap">
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-          <div className="max-w-2xl">
-            <h2 className="h2">{ctx.t("home.dest.title")}</h2>
-            <p className="lead mt-3">{ctx.t("home.dest.sub")}</p>
+        <Reveal>
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <h2 className="h2">{ctx.t("home.dest.title")}</h2>
+              <p className="lead mt-3">{ctx.t("home.dest.sub")}</p>
+            </div>
+            <Link href={href(ctx.locale, "/destinations")} className="btn btn-outline">
+              {ctx.t("common.seeAll")} <Icon name="arrow" className="h-4 w-4" />
+            </Link>
           </div>
-          <Link href={href(ctx.locale, "/destinations")} className="btn btn-outline">
-            {ctx.t("common.seeAll")} <Icon name="arrow" className="h-4 w-4" />
-          </Link>
-        </div>
+        </Reveal>
         <SwipeCarousel
           label={ctx.t("home.dest.title")}
           desktopCols="md:grid-cols-2 lg:grid-cols-4"
-          items={list.map((d) => (
-            <DestinationCard key={d.id} d={d} ctx={ctx} />
+          items={list.map((d, i) => (
+            <Reveal key={d.id} delay={i * 75}>
+              <DestinationCard d={d} ctx={ctx} />
+            </Reveal>
           ))}
         />
       </div>
@@ -398,25 +402,25 @@ export function renderHomeSection(id: string, ctx: Ctx, data: HomeData): ReactNo
     case "hero":
       return <Hero ctx={ctx} />;
     case "stats":
-      return <Stats ctx={ctx} />;
+      return <Reveal><Stats ctx={ctx} /></Reveal>;
     case "features":
-      return <Features ctx={ctx} />;
+      return <Reveal><Features ctx={ctx} /></Reveal>;
     case "how":
       return null;
     case "destinations":
       return <Destinations ctx={ctx} data={data} />;
     case "guide":
-      return <GuideBanner ctx={ctx} />;
+      return <Reveal><GuideBanner ctx={ctx} /></Reveal>;
     case "safety":
-      return <Safety ctx={ctx} />;
+      return <Reveal><Safety ctx={ctx} /></Reveal>;
     case "sponsors":
       return <Sponsors ctx={ctx} data={data} />;
     case "testimonials":
-      return <Testimonials ctx={ctx} data={data} />;
+      return <Reveal><Testimonials ctx={ctx} data={data} /></Reveal>;
     case "faq":
-      return <Faq ctx={ctx} data={data} />;
+      return <Reveal><Faq ctx={ctx} data={data} /></Reveal>;
     case "cta":
-      return <FinalCta ctx={ctx} />;
+      return <Reveal><FinalCta ctx={ctx} /></Reveal>;
     default:
       return null;
   }

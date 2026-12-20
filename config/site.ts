@@ -183,14 +183,13 @@ export const siteConfig = {
     },
   ] as LegalDocumentItem[],
 
-  /** Accepted payment options inside the Connect mobile app (real brand logos in /public/payments/). */
+  /** Accepted payment options inside the Connect mobile app (official logo files in /public/assets/payments/). */
   paymentMethods: [
-    { id: "esewa", name: "eSewa", logoUrl: "/payments/esewa.svg", enabled: true },
-    { id: "khalti", name: "Khalti", logoUrl: "/payments/khalti.png", enabled: true },
-    { id: "fonepay", name: "Fonepay", logoUrl: "/payments/fonepay.png", enabled: true },
-    { id: "imepay", name: "IME Pay", logoUrl: "/payments/imepay.svg", enabled: true },
-    { id: "visa", name: "Visa", logoUrl: "/payments/visa.svg", enabled: true },
-    { id: "mastercard", name: "Mastercard", logoUrl: "/payments/mastercard.svg", enabled: true },
+    { id: "esewa", name: "eSewa", logoUrl: "/assets/payments/esewa.png", enabled: true },
+    { id: "khalti", name: "Khalti", logoUrl: "/assets/payments/khalti.png", enabled: true },
+    { id: "mobile-banking", name: "Mobile Banking", logoUrl: "/assets/payments/mobile-banking.png", enabled: true },
+    { id: "visa", name: "Visa", logoUrl: "/assets/payments/visa.png", enabled: true },
+    { id: "mastercard", name: "Mastercard", logoUrl: "/assets/payments/mastercard.png", enabled: true },
   ] satisfies PaymentMethodConfig[],
 
   /**

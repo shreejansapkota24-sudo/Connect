@@ -1,5 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
-import { answerConnectQuery, buildConnectSystemPrompt, type ChatReply } from "@/lib/connect-ai";
+import { NextRequest } from "next/server";
+import { answerConnectQuery, buildConnectSystemPrompt } from "@/lib/connect-ai";
 
 const BUCKET = new Map<string, { count: number; reset: number }>();
 
@@ -14,82 +14,214 @@ function rateLimited(ip: string): boolean {
   return entry.count > 30;
 }
 
-/** Optional live Gemini upgrade when GEMINI_API_KEY is configured in environment variables. */
-async function tryExternalLlm(
-  message: string,
-  history: { role: string; text: string }[],
-  fallback: ChatReply,
-): Promise<ChatReply | null> {
-  const geminiKey = process.env.GEMINI_API_KEY;
-  if (!geminiKey) return null;
+type HistoryMsg = { role: string; text: string };
 
-  try {
-    const contents = [
-      ...history.slice(-6).map((m) => ({
-        role: m.role === "user" ? "user" : "model",
-        parts: [{ text: String(m.text || "").slice(0, 600) }],
-      })),
-      { role: "user", parts: [{ text: message }] },
-    ];
+/** Streams text chunks from Anthropic Claude API if ANTHROPIC_API_KEY is configured. */
+async function streamFromClaude(message: string, history: HistoryMsg[], apiKey: string): Promise<ReadableStream<Uint8Array>> {
+  const messages = [
+    ...history.slice(-8).map((m) => ({
+      role: m.role === "user" ? "user" : "assistant",
+      content: String(m.text || "").slice(0, 1000),
+    })),
+    { role: "user", content: message },
+  ];
 
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: buildConnectSystemPrompt() }] },
-          contents,
-          generationConfig: { temperature: 0.3, maxOutputTokens: 360 },
-        }),
-        signal: AbortSignal.timeout(8000),
-      },
-    );
+  const upstream = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": apiKey,
+      "anthropic-version": "2023-06-01",
+    },
+    body: JSON.stringify({
+      model: process.env.ANTHROPIC_MODEL || "claude-3-5-haiku-latest",
+      max_tokens: 450,
+      temperature: 0.3,
+      stream: true,
+      system: buildConnectSystemPrompt(),
+      messages,
+    }),
+    signal: AbortSignal.timeout(20000),
+  });
 
-    if (!res.ok) return null;
-    const data = (await res.json()) as {
-      candidates?: { content?: { parts?: { text?: string }[] } }[];
-    };
-    const text = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-    if (!text) return null;
-    return {
-      answer: text,
-      links: fallback.links,
-      followUps: fallback.followUps,
-      escalate: fallback.escalate,
-    };
-  } catch {
-    return null;
+  if (!upstream.ok || !upstream.body) {
+    throw new Error(`Claude API error ${upstream.status}`);
   }
+
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder();
+  const reader = upstream.body.getReader();
+
+  return new ReadableStream({
+    async start(controller) {
+      let buffer = "";
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() ?? "";
+          for (const line of lines) {
+            if (!line.startsWith("data:")) continue;
+            const jsonStr = line.slice(5).trim();
+            if (!jsonStr || jsonStr === "[DONE]") continue;
+            try {
+              const evt = JSON.parse(jsonStr) as { type?: string; delta?: { type?: string; text?: string } };
+              if (evt.type === "content_block_delta" && evt.delta?.type === "text_delta" && evt.delta.text) {
+                controller.enqueue(encoder.encode(evt.delta.text));
+              }
+            } catch {
+              // Ignore malformed partial frame
+            }
+          }
+        }
+      } finally {
+        controller.close();
+      }
+    },
+  });
+}
+
+/** Streams text chunks from Google Gemini API if GEMINI_API_KEY is configured. */
+async function streamFromGemini(message: string, history: HistoryMsg[], apiKey: string): Promise<ReadableStream<Uint8Array>> {
+  const contents = [
+    ...history.slice(-8).map((m) => ({
+      role: m.role === "user" ? "user" : "model",
+      parts: [{ text: String(m.text || "").slice(0, 1000) }],
+    })),
+    { role: "user", parts: [{ text: message }] },
+  ];
+
+  const model = process.env.GEMINI_MODEL || "gemini-2.0-flash";
+  const upstream = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: buildConnectSystemPrompt() }] },
+        contents,
+        generationConfig: { temperature: 0.3, maxOutputTokens: 450 },
+      }),
+      signal: AbortSignal.timeout(20000),
+    },
+  );
+
+  if (!upstream.ok || !upstream.body) {
+    throw new Error(`Gemini API error ${upstream.status}`);
+  }
+
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder();
+  const reader = upstream.body.getReader();
+
+  return new ReadableStream({
+    async start(controller) {
+      let buffer = "";
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() ?? "";
+          for (const line of lines) {
+            if (!line.startsWith("data:")) continue;
+            const jsonStr = line.slice(5).trim();
+            if (!jsonStr || jsonStr === "[DONE]") continue;
+            try {
+              const evt = JSON.parse(jsonStr) as {
+                candidates?: { content?: { parts?: { text?: string }[] } }[];
+              };
+              const chunk = evt.candidates?.[0]?.content?.parts?.[0]?.text;
+              if (chunk) controller.enqueue(encoder.encode(chunk));
+            } catch {
+              // Ignore partial SSE JSON
+            }
+          }
+        }
+      } finally {
+        controller.close();
+      }
+    },
+  });
+}
+
+/** Streams a grounded local answer smoothly in small word chunks when no external LLM key is configured. */
+function streamFromLocalKnowledge(message: string): ReadableStream<Uint8Array> {
+  const reply = answerConnectQuery(message);
+  const words = reply.answer.split(" ");
+  const encoder = new TextEncoder();
+
+  return new ReadableStream({
+    async start(controller) {
+      for (let i = 0; i < words.length; i += 3) {
+        const piece = words.slice(i, i + 3).join(" ") + (i + 3 < words.length ? " " : "");
+        controller.enqueue(encoder.encode(piece));
+        await new Promise((r) => setTimeout(r, 22));
+      }
+      controller.close();
+    },
+  });
 }
 
 export async function POST(req: NextRequest) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
   if (rateLimited(ip)) {
-    return NextResponse.json(
-      { answer: "Too many messages right now. Please wait a moment and try again.", links: [], followUps: [] },
-      { status: 429 },
-    );
+    return new Response("Too many messages right now. Please wait a moment and try again.", { status: 429 });
   }
 
+  let message = "";
+  let history: HistoryMsg[] = [];
   try {
-    const body = (await req.json()) as { message?: unknown; history?: { role: string; text: string }[] };
-    const message = typeof body.message === "string" ? body.message.trim().slice(0, 800) : "";
-    const history = Array.isArray(body.history) ? body.history : [];
-
-    const grounded = answerConnectQuery(message);
-    const enhanced = message ? await tryExternalLlm(message, history, grounded) : null;
-
-    return NextResponse.json(enhanced || grounded);
+    const body = (await req.json()) as { message?: unknown; history?: HistoryMsg[] };
+    message = typeof body.message === "string" ? body.message.trim().slice(0, 1000) : "";
+    history = Array.isArray(body.history) ? body.history : [];
   } catch {
-    return NextResponse.json(
-      {
-        answer: "I couldn't process that message right now. Please try again or use the Contact Team tab.",
-        links: [{ label: "Contact page", href: "/contact" }],
-        followUps: ["How does Connect work?"],
-        escalate: true,
+    return new Response("Could not read your message. Please try again.", { status: 400 });
+  }
+
+  if (!message) {
+    return new Response("Please type a question before sending.", { status: 400 });
+  }
+
+  const claudeKey = process.env.ANTHROPIC_API_KEY?.trim();
+  const geminiKey = process.env.GEMINI_API_KEY?.trim();
+
+  try {
+    let stream: ReadableStream<Uint8Array>;
+    let provider = "local";
+
+    if (claudeKey) {
+      try {
+        stream = await streamFromClaude(message, history, claudeKey);
+        provider = "claude";
+      } catch {
+        stream = streamFromLocalKnowledge(message);
+        provider = "local-fallback";
+      }
+    } else if (geminiKey) {
+      try {
+        stream = await streamFromGemini(message, history, geminiKey);
+        provider = "gemini";
+      } catch {
+        stream = streamFromLocalKnowledge(message);
+        provider = "local-fallback";
+      }
+    } else {
+      stream = streamFromLocalKnowledge(message);
+    }
+
+    return new Response(stream, {
+      status: 200,
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Connect-AI-Provider": provider,
       },
-      { status: 400 },
-    );
+    });
+  } catch {
+    return new Response("Our assistant is temporarily unavailable. Please try again or click Talk with agent.", { status: 500 });
   }
 }

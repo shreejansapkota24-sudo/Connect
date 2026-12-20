@@ -3,7 +3,7 @@ import { siteConfig } from "@/config/site";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: `${siteConfig.brandName} – Nepal Local Guides`,
+    name: `${siteConfig.brandName} | Nepal Local Guides`,
     short_name: siteConfig.brandName,
     description: "Nepal's marketplace linking travellers with verified local guides.",
     start_url: "/",

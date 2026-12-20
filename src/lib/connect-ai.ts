@@ -1,26 +1,23 @@
 /**
- * Connect-Trained English AI Assistant Knowledge & Reasoning Engine.
+ * Connect Nepal AI Assistant Knowledge & Prompt Engine.
  *
- * Grounded directly in Connect's real configuration, guide directory, itineraries,
- * destinations, permits, legal policies, and app distribution state.
- * Replies are short, natural, friendly, and formatted cleanly without em dashes or buzzwords.
+ * Strictly aligned with:
+ *  - Accepted in-app payment methods ONLY: eSewa, Khalti, Mobile Banking, Visa, Mastercard
+ *    (IME Pay merged with Khalti and must never be listed separately)
+ *  - Bookings happen inside the Connect mobile app (not on the website)
+ *  - Nepal's Privacy Act, 2075 (2018) and Nepal governing law
+ *  - Natural, human copy with zero double hyphens, em dashes, or AI buzzwords
+ *  - Complete FAQ context imported from data/support-faq.ts
  */
 import { siteConfig, formatRange } from "@/config/site";
-import { GUIDES } from "@/data/guides";
+import { buildFaqContextText } from "@/data/support-faq";
 import { TRIPS } from "@/data/trips";
 import { getDestinationsWithCounts } from "@/data/destinations";
 import { STARTER_POSTS } from "@/data/blog";
-import { SEED_FAQS } from "@/lib/seed-data";
-
-export interface ChatActionLink {
-  label: string;
-  href: string;
-}
 
 export interface ChatReply {
   answer: string;
-  links: ChatActionLink[];
-  followUps: string[];
+  links: { label: string; href: string }[];
   escalate?: boolean;
 }
 
@@ -52,342 +49,243 @@ function scoreOverlap(query: string, corpus: string): number {
   return hits / qWords.length;
 }
 
-/** Builds a compact, accurate Connect system prompt if an optional external LLM key is configured. */
+/**
+ * Detailed system prompt for Claude / Gemini API calls.
+ * Contains complete website knowledge + every FAQ item so responses stay consistent.
+ */
 export function buildConnectSystemPrompt(): string {
-  const userApkState = siteConfig.apps.user.apkUrl ? `Live APK available (${siteConfig.apps.user.version})` : "Coming soon (notify list open on /download)";
-  const guideApkState = siteConfig.apps.guide.apkUrl ? `Live APK available (${siteConfig.apps.guide.version})` : "Coming soon (notify list open on /download)";
-  const destList = DESTS.map((d) => `${d.nameEn} (${d.bestSeasonEn}, ${d.altitude})`).join(", ");
+  const userApkState = siteConfig.apps.user.apkUrl
+    ? `Available (${siteConfig.apps.user.version})`
+    : "Coming soon (early access notify list open on /download)";
+  const guideApkState = siteConfig.apps.guide.apkUrl
+    ? `Available (${siteConfig.apps.guide.version})`
+    : "Coming soon (early access notify list open on /download)";
 
-  return [
-    "You are Connect Support, a concise and friendly human-style support assistant for Connect (Nepal's marketplace linking travellers with verified local guides).",
-    "Style: keep replies to 2 or 3 short, clear sentences. Do not use em dashes, decorative symbols, or emojis.",
-    `Two apps: Connect User (travellers, ${userApkState}) and Connect Guide (local guides, ${guideApkState}).`,
-    `Bookings and payments happen only inside the mobile app, using ${ENABLED_PAYMENTS.join(", ")}.`,
-    "Every guide must verify their government ID and guide licence before listing tours.",
-    `Destinations covered: ${destList}.`,
-  ].join(" ");
+  const destSummary = DESTS.map(
+    (d) => `${d.nameEn} (best season: ${d.bestSeasonEn}, altitude: ${d.altitude}, temp: ${d.tempRange})`,
+  ).join("; ");
+
+  const tripSummary = TRIPS.map(
+    (t) =>
+      `${t.titleEn} (${t.days} days, ${t.difficulty}, estimate ${formatRange(t.priceMinNpr, t.priceMaxNpr, "NPR")}, permits: ${t.permitsEn.join(", ")})`,
+  ).join("; ");
+
+  const faqContext = buildFaqContextText();
+
+  return `You are the official Help & Support assistant for Connect Nepal (https://connect-rosy-eta.vercel.app).
+
+Style and voice rules:
+- Write like a helpful, knowledgeable human member of a Nepali startup team in Kathmandu.
+- Keep answers concise, clear, and friendly (usually 2 to 5 short sentences or clean numbered steps).
+- Never use em dashes, double hyphens, ASCII arrows, decorative symbols, or emojis. Use commas, full stops, or colons.
+- Avoid buzzwords such as seamless, unlock, or elevate.
+- If a user asks something completely unrelated to Connect or travelling in Nepal, politely explain that you can only help with Connect and Nepal travel, then invite them to ask about guides, apps, safety, payments, or itineraries.
+
+Complete knowledge of Connect Nepal:
+- Overview: Connect links travellers with manually verified local guides across Nepal through two dedicated mobile apps: Connect User (for travellers) and Connect Guide (for local guides).
+- Website booking rule: Travellers CANNOT book guides or pay on this website while the mobile apps are in development. All guide selection, chatting, price agreement, and bookings happen inside the Connect User mobile app.
+- App release status: Connect User = ${userApkState}. Connect Guide = ${guideApkState}. Supports Android 8.0+ and iOS 15+.
+- Guide verification: Every local guide submits a government ID (citizenship or passport), an official trekking or tourist guide licence where applicable, and a clear recent photo. Our team checks every document manually before the guide account goes live.
+- Pricing and payments: Travellers chat directly with guides inside Connect User to plan routes and agree on a fair custom price with zero middlemen. Accepted in-app payment methods are strictly: ${ENABLED_PAYMENTS.join(", ")}.
+- Safety and reporting: All chats and trip records stay inside the app. Travellers can report problems inside the app, via Talk with agent, or on /safety. Accounts that violate rules are suspended.
+- Account deletion and privacy: Users can request account deletion inside the app (Profile, Settings, Delete account) or by contacting support. Privacy Policy is aligned with Nepal's Privacy Act, 2075 (2018).
+- Legal terms: Terms & Conditions are governed by the laws of Nepal. Never invent fake PAN, registration, phone numbers, or email addresses.
+- Contact: Kathmandu, Nepal. Users can reach a human via "Talk with agent" in the navbar or /contact.
+- Destinations covered: ${destSummary}.
+- Sample Nepal trips (informational estimates only): ${tripSummary}.
+
+Official FAQ reference (stay 100% consistent with these answers):
+${faqContext}`;
 }
 
-/** Deterministic Connect-trained English AI response engine (instant, concise, natural). */
+/** Grounded local fallback engine used when neither ANTHROPIC_API_KEY nor GEMINI_API_KEY is configured. */
 export function answerConnectQuery(rawQuestion: string): ChatReply {
   const q = norm(rawQuestion);
 
   if (!q || q.length < 2) {
     return {
       answer:
-        "Hi there. Ask me anything about Connect, such as finding a verified guide, how booking works, app downloads, payments, Nepal permits, or safety.",
+        "Hello. I can help with anything related to Connect, including Connect User, Connect Guide, guide verification, payments, app downloads, safety, and travel in Nepal. What would you like to know?",
+      links: [{ label: "How it works", href: "/how-it-works" }],
+    };
+  }
+
+  if (/^(hi|hello|hey|namaste|namaskar|good morning|good afternoon|good evening|hii+)$/.test(q)) {
+    return {
+      answer:
+        "Namaste. Welcome to Connect Help & Support. Ask me about our apps, how guides get verified, accepted payments, safety, Nepal permits, or sample trip plans.",
       links: [
         { label: "How it works", href: "/how-it-works" },
-        { label: "Find a guide", href: "/guides" },
+        { label: "App download", href: "/download" },
       ],
-      followUps: ["How it works", "Find a guide", "Safety", "Talk to a human"],
     };
   }
 
-  // Greetings
-  if (/^(hi|hello|hey|namaste|namaskar|good morning|good afternoon|good evening|yo|hii+)$/.test(q)) {
+  if (hasAny(q, ["payment", "pay", "esewa", "khalti", "mobile banking", "visa", "mastercard", "card", "wallet", "npr", "usd", "eur", "currency"])) {
     return {
-      answer:
-        "Namaste! Happy to help you explore Connect. You can ask about finding verified local guides, how the app works, safety checks, or trip budgets.",
+      answer: `All payments happen inside the Connect mobile app, not on this website. Accepted methods are ${ENABLED_PAYMENTS.join(", ")}. You can view informational trip estimates in NPR, USD, or EUR on our Sample Trips page.`,
       links: [
-        { label: "Find a guide", href: "/guides" },
+        { label: "Sample trips", href: "/trips" },
         { label: "How it works", href: "/how-it-works" },
       ],
-      followUps: ["How it works", "Find a guide", "Safety", "Talk to a human"],
     };
   }
 
-  // Quick Reply 1: "How it works"
-  if (q === "how it works" || q === "कसरी चल्छ" || hasAny(q, ["how does connect work", "how it works", "what is connect", "two apps"])) {
+  if (hasAny(q, ["what is connect", "how it works", "how does connect", "two apps", "connect user", "connect guide"])) {
     return {
       answer:
-        "Connect links travellers with verified local guides through two simple apps. Search by destination and reviews in Connect User, chat to agree on a fair price, and confirm your booking safely inside the app.",
+        "Connect links travellers with manually verified local guides across Nepal using two apps. Connect User lets travellers find guides, chat, agree on a fair price, and confirm bookings in-app. Connect Guide lets local guides verify their documents, publish tours, set their own rates, and earn.",
       links: [
-        { label: "Open How it works", href: "/how-it-works" },
-        { label: "Get the apps", href: "/download" },
+        { label: "How it works", href: "/how-it-works" },
+        { label: "For local guides", href: "/guides" },
       ],
-      followUps: ["Find a guide", "What payments are accepted?", "Safety"],
     };
   }
 
-  // Quick Reply 2: "Find a guide"
-  if (q === "find a guide" || q === "गाइड खोज्नुहोस्") {
-    return {
-      answer:
-        "You can preview our local guides online by destination, language, speciality, and daily rate across Kathmandu, Pokhara, Chitwan, Everest, Annapurna, and Lumbini. Real bookings happen in the Connect User app.",
-      links: [
-        { label: "Browse guides", href: "/guides" },
-        { label: "Explore destinations", href: "/destinations" },
-      ],
-      followUps: ["How are guides verified?", "Sample trip costs", "How it works"],
-    };
-  }
-
-  // Quick Reply 3: "Safety"
-  if (q === "safety" || q === "सुरक्षा" || hasAny(q, ["safe", "safety", "trust", "scam", "report", "problem", "issue", "complaint", "emergency", "fake"])) {
-    return {
-      answer:
-        "Every guide submits their government ID and official guide licence for manual review before their profile goes live. Keeping all chats and payments inside the Connect app gives you a clear, protected trip record.",
-      links: [
-        { label: "Safety & trust", href: "/safety" },
-        { label: "Contact support", href: "/contact" },
-      ],
-      followUps: ["What is the cancellation policy?", "Talk to a human"],
-    };
-  }
-
-  // Quick Reply 4: "Talk to a human"
-  if (
-    q === "talk to a human" ||
-    q === "मानिससँग कुरा गर्नुहोस्" ||
-    hasAny(q, ["human", "agent", "person", "talk to someone", "contact", "email", "phone", "whatsapp", "real person"])
-  ) {
-    return {
-      answer: `Sure, our support team in Kathmandu is happy to help directly (typical reply within ${siteConfig.legal.responseTimeEn}). You can send us a message on the Contact page or reach out by email.`,
-      links: [{ label: "Open Contact page", href: "/contact" }],
-      followUps: ["How it works", "Safety"],
-      escalate: true,
-    };
-  }
-
-  // Specific Guide Lookup
-  const matchedGuide = GUIDES.find((g) => q.includes(norm(g.name)) || q.includes(norm(g.slug.replace(/-/g, " "))));
-  if (matchedGuide) {
-    return {
-      answer: `${matchedGuide.name} guides in ${matchedGuide.regionLabelEn} with ${matchedGuide.experienceYears} years experience (rated ${matchedGuide.rating} out of 5). Speaks ${matchedGuide.languages.join(", ")}, with preview rates around ${formatRange(matchedGuide.priceMinNpr, matchedGuide.priceMaxNpr, "NPR")} per day.`,
-      links: [
-        { label: `View ${matchedGuide.name}`, href: `/guides/${matchedGuide.slug}` },
-        { label: "All guides", href: "/guides" },
-      ],
-      followUps: ["How it works", "Safety", "Talk to a human"],
-    };
-  }
-
-  // Specific Trip Lookup
-  const matchedTrip = TRIPS.find((t) => {
-    const k = norm(t.titleEn);
-    return (
-      q.includes(k) ||
-      (t.slug === "everest-base-camp" && hasAny(q, ["ebc", "everest base camp", "kala patthar"])) ||
-      (t.slug === "annapurna-base-camp" && hasAny(q, ["abc", "annapurna base camp", "annapurna sanctuary"])) ||
-      (t.slug === "kathmandu-heritage-day" && hasAny(q, ["heritage day", "kathmandu tour", "kathmandu day", "newari"])) ||
-      (t.slug === "chitwan-safari" && hasAny(q, ["chitwan safari", "rhino", "jungle safari", "tharu"])) ||
-      (t.slug === "pokhara-adventure" && hasAny(q, ["pokhara adventure", "sarangkot", "phewa", "pokhara trip"]))
-    );
-  });
-  if (matchedTrip) {
-    return {
-      answer: `${matchedTrip.titleEn} runs ${matchedTrip.days} ${matchedTrip.days === 1 ? "day" : "days"} (${matchedTrip.difficulty}), usually costing ${formatRange(matchedTrip.priceMinNpr, matchedTrip.priceMaxNpr, "NPR")}. Best season is ${matchedTrip.bestSeasonEn}, and required permits include ${matchedTrip.permitsEn.join(", ")}.`,
-      links: [
-        { label: "View sample trips", href: "/trips" },
-        { label: "Find region guides", href: `/guides?destination=${matchedTrip.destinationSlug}` },
-      ],
-      followUps: ["What permits do I need?", "What payments are accepted?"],
-    };
-  }
-
-  // Delete Account / Privacy
-  if (
-    hasAny(q, ["delete account", "remove account", "erase data", "delete my data", "privacy", "personal data", "gdpr", "close account"]) ||
-    (hasAny(q, ["delete", "remove", "erase", "close"]) && hasAny(q, ["account", "data", "profile"]))
-  ) {
-    return {
-      answer:
-        "You can delete your account anytime inside the app (Profile, Settings, Delete account) or through our Delete Account page. Your profile, documents, and chat history are deleted or anonymised within 30 days.",
-      links: [
-        { label: "Delete account page", href: "/delete-account" },
-        { label: "Privacy Policy", href: "/privacy" },
-      ],
-      followUps: ["Safety", "Talk to a human"],
-    };
-  }
-
-  // Download / APK / iOS / Launch
   if (hasAny(q, ["download", "apk", "install", "ios", "iphone", "android", "testflight", "play store", "app store", "launch", "coming soon", "checksum", "sha256"])) {
-    const hasApk = Boolean(siteConfig.apps.user.apkUrl || siteConfig.apps.guide.apkUrl);
     return {
-      answer: hasApk
-        ? `Connect User and Connect Guide are ready for download (${siteConfig.apps.user.minAndroid} and ${siteConfig.apps.user.minIos}). Head to our Download page to grab the Android APK or join the iOS TestFlight beta.`
-        : "Our Android and iOS apps are preparing for launch. Visit the Download page to leave your email, and we will notify you first as soon as the builds go live.",
+      answer:
+        "Both Connect User and Connect Guide are preparing for launch for Android 8.0+ and iOS 15+. Visit the Download page to leave your email, and we will notify you first as soon as the verified Android APK or iOS TestFlight invite opens.",
       links: [
         { label: "Download page", href: "/download" },
         { label: "Beta testing info", href: "/beta" },
       ],
-      followUps: ["How it works", "How do I join as a guide?"],
     };
   }
 
-  // Payments & Currencies
-  if (hasAny(q, ["payment", "pay", "esewa", "khalti", "fonepay", "ime pay", "imepay", "visa", "mastercard", "card", "wallet", "npr", "usd", "eur", "currency"])) {
-    return {
-      answer: `All bookings and payments happen inside the Connect mobile app, not on the website. Accepted methods include ${ENABLED_PAYMENTS.join(", ")}, and you can browse estimated prices in NPR, USD, or EUR.`,
-      links: [
-        { label: "How it works", href: "/how-it-works" },
-        { label: "Sample trips", href: "/trips" },
-      ],
-      followUps: ["Can I negotiate the price?", "Cancellation policy"],
-    };
-  }
-
-  // Becoming a Guide / Verification
   if (
-    hasAny(q, ["become a guide", "join as a guide", "guide app", "connect guide", "register guide", "guide licence", "guide license", "citizenship", "verify", "verification", "verified badge", "documents", "approve", "approval", "earn", "commission", "fee"]) ||
-    (hasAny(q, ["guide", "local"]) && hasAny(q, ["join", "apply", "register", "sign up", "signup", "work", "licence", "license"]))
+    hasAny(q, ["book", "booking", "reserve", "negotiate", "price", "rate", "cost", "how much", "quote"]) &&
+    !hasAny(q, ["everest", "annapurna", "chitwan", "pokhara", "kathmandu"])
   ) {
     return {
       answer:
-        "To join as a local guide, submit your government ID, guide licence (where applicable), and photo inside Connect Guide. Once our team verifies your documents, you can publish tours, set your own daily rates, and accept bookings.",
+        "Bookings are not taken on this website while the apps are in development. Once Connect User launches, you can browse verified guides, chat directly to agree on a fair price with zero middlemen, and confirm securely inside the app.",
       links: [
-        { label: "Apply as a guide", href: "/guides#become-a-guide" },
-        { label: "Verification steps", href: "/safety" },
+        { label: "How it works", href: "/how-it-works" },
+        { label: "Sample trip estimates", href: "/trips" },
       ],
-      followUps: ["Download apps", "Talk to a human"],
     };
   }
 
-  // Booking & Pricing
-  if (hasAny(q, ["book", "booking", "reserve", "negotiate", "bargain", "quote", "offer", "fair price", "how much", "cost", "price", "rate", "middlemen"])) {
+  if (
+    hasAny(q, ["become a guide", "join as a guide", "verify", "verification", "verified", "licence", "license", "citizenship", "document", "approve", "approval", "earn", "commission"])
+  ) {
     return {
       answer:
-        "You book directly inside the Connect User app. Message a verified guide to agree on your route and a fair daily rate (typically NPR 2,800 to 6,500 per day depending on the region), then confirm in-app with local wallets or cards.",
+        "Every local guide submits a government ID (citizenship or passport), an official trekking or tourist guide licence where applicable, and a clear photo inside Connect Guide. Our team reviews every profile manually before approval. Once approved, guides set their own rates and schedule.",
       links: [
-        { label: "Browse guides", href: "/guides" },
-        { label: "Sample trip costs", href: "/trips" },
+        { label: "Guides page", href: "/guides" },
+        { label: "Safety & trust", href: "/safety" },
       ],
-      followUps: ["What payments are accepted?", "Safety"],
     };
   }
 
-  // Cancellations & Refunds
-  if (hasAny(q, ["cancel", "cancellation", "refund", "money back", "reschedule"])) {
+  if (hasAny(q, ["delete", "remove", "erase", "close account", "privacy", "privacy act", "personal data", "data"])) {
     return {
       answer:
-        "Cancellation and refund rules are shown clearly inside the Connect app before you confirm any booking. If a trip needs changes or a guide cancels, our Nepal support team reviews the in-app booking record to help resolve it.",
+        "Connect handles personal data in line with Nepal's Privacy Act, 2075 (2018). We do not sell user data. You can request account deletion inside the app under Profile, Settings, Delete account, or by contacting our support team.",
       links: [
-        { label: "Safety & refunds", href: "/safety" },
+        { label: "Privacy Policy", href: "/privacy" },
+        { label: "Contact support", href: "/contact" },
+      ],
+    };
+  }
+
+  if (hasAny(q, ["terms", "policy", "refund", "cancel", "cancellation", "law", "dispute", "liability"])) {
+    return {
+      answer:
+        "Connect operates under the laws of Nepal. Cancellation and refund terms are shown clearly in the app before you confirm any booking. You can read the complete rules in our Terms & Conditions and Privacy Policy.",
+      links: [
         { label: "Terms & Conditions", href: "/terms" },
+        { label: "Privacy Policy", href: "/privacy" },
       ],
-      followUps: ["Talk to a human", "Safety"],
     };
   }
 
-  // Permits / Seasons / Altitude / Packing
-  if (hasAny(q, ["permit", "tims", "acap", "national park", "sagarmatha", "entry fee", "paperwork"])) {
+  if (hasAny(q, ["safe", "safety", "trust", "report", "scam", "problem", "emergency", "complaint"])) {
     return {
       answer:
-        "Required permits depend on your region: Khumbu uses Sagarmatha National Park and rural municipality permits, while Annapurna uses ACAP and TIMS. Verified Connect guides help you arrange them smoothly before your trek.",
+        "Every guide is manually verified before listing tours, and keeping chats and booking records inside the app protects both sides. If something feels wrong, report it inside the app, message us via Talk with agent, or visit our Safety page.",
+      links: [
+        { label: "Safety & trust", href: "/safety" },
+        { label: "Contact us", href: "/contact" },
+      ],
+      escalate: true,
+    };
+  }
+
+  if (hasAny(q, ["permit", "tims", "acap", "national park", "sagarmatha", "paperwork", "trekking permit"])) {
+    return {
+      answer:
+        "Trekking permits depend on your route. Everest (Khumbu) uses Sagarmatha National Park and Khumbu rural municipality permits. Annapurna uses ACAP and a TIMS card. Chitwan requires a national park entry permit. Your verified Connect guide helps arrange them before the trip.",
       links: [
         { label: "Nepal permits guide", href: "/blog/nepal-trekking-permits-guide" },
         { label: "Sample trips", href: "/trips" },
       ],
-      followUps: ["Best time to visit Nepal?", "Packing list for Nepal"],
     };
   }
 
   if (hasAny(q, ["best time", "season", "weather", "monsoon", "when to visit", "october", "november", "march", "april", "winter", "spring", "autumn"])) {
     return {
       answer:
-        "The clearest trekking weather in Nepal is Autumn (October to November) and Spring (March to May). Kathmandu, Pokhara, Chitwan, and Lumbini are also great to visit through the cooler Winter months from December to February.",
+        "Autumn (October to November) and Spring (March to May) offer the clearest mountain views and best trekking weather in Nepal. Winter (December to February) works well for lower regions like Kathmandu, Pokhara, Chitwan, and Lumbini.",
       links: [
-        { label: "Best time to visit article", href: "/blog/best-time-to-visit-nepal" },
-        { label: "Destinations & weather", href: "/destinations" },
+        { label: "Best time to visit Nepal", href: "/blog/best-time-to-visit-nepal" },
+        { label: "Destinations", href: "/destinations" },
       ],
-      followUps: ["What permits do I need?", "Find a guide"],
     };
   }
 
-  if (hasAny(q, ["altitude", "ams", "acclimat", "sick", "headache", "oxygen", "diamox", "high altitude"])) {
+  if (hasAny(q, ["altitude", "ams", "acclimat", "sick", "headache", "oxygen", "diamox"])) {
     return {
       answer:
-        "Above 2,500m, ascend gradually, include acclimatisation rest days, stay hydrated, and never climb higher if Acute Mountain Sickness symptoms worsen. On Connect, you can filter for First-Aid Trained high-altitude guides.",
-      links: [
-        { label: "Altitude safety guide", href: "/blog/altitude-sickness-basics" },
-        { label: "Find mountain guides", href: "/guides" },
-      ],
-      followUps: ["Packing list for Nepal", "Everest Base Camp info"],
+        "Above 2,500 metres, climb gradually, include acclimatisation rest days, drink plenty of water, and descend immediately if Acute Mountain Sickness symptoms worsen. Always ensure your travel insurance covers high-altitude rescue.",
+      links: [{ label: "Altitude sickness basics", href: "/blog/altitude-sickness-basics" }],
     };
   }
 
-  if (hasAny(q, ["pack", "packing", "gear", "clothes", "jacket", "boots", "sleeping bag", "bring"])) {
+  if (hasAny(q, ["pack", "packing", "gear", "clothes", "jacket", "boots", "sleeping bag"])) {
     return {
       answer:
-        "Pack in layers: worn-in boots, thermal base layers, fleece, a warm down jacket, rain shell, sun protection, and a refillable bottle. Rental gear is easy to find in Thamel and Lakeside, and your guide can advise beforehand.",
+        "Pack in layers: broken-in hiking boots, moisture-wicking base layers, fleece, a warm down jacket, waterproof shell, sun protection, and a refillable bottle. Rental gear is widely available in Thamel and Lakeside.",
+      links: [{ label: "Nepal packing list", href: "/blog/nepal-trekking-packing-list" }],
+    };
+  }
+
+  // Specific Trip match
+  const matchedTrip = TRIPS.find((t) => {
+    const k = norm(t.titleEn);
+    return (
+      q.includes(k) ||
+      (t.slug === "everest-base-camp" && hasAny(q, ["ebc", "everest base camp", "everest", "kala patthar"])) ||
+      (t.slug === "annapurna-base-camp" && hasAny(q, ["abc", "annapurna base camp", "annapurna"])) ||
+      (t.slug === "kathmandu-heritage-day" && hasAny(q, ["kathmandu", "heritage", "patan", "bhaktapur"])) ||
+      (t.slug === "chitwan-safari" && hasAny(q, ["chitwan", "safari", "rhino", "jungle"])) ||
+      (t.slug === "pokhara-adventure" && hasAny(q, ["pokhara", "sarangkot", "phewa"]))
+    );
+  });
+  if (matchedTrip) {
+    return {
+      answer: `${matchedTrip.titleEn} runs ${matchedTrip.days} ${matchedTrip.days === 1 ? "day" : "days"} (${matchedTrip.difficulty}), with typical estimates around ${formatRange(matchedTrip.priceMinNpr, matchedTrip.priceMaxNpr, "NPR")}. Best season is ${matchedTrip.bestSeasonEn}. Required permits include ${matchedTrip.permitsEn.join(", ")}.`,
       links: [
-        { label: "Nepal packing list", href: "/blog/nepal-trekking-packing-list" },
         { label: "Sample trips", href: "/trips" },
+        { label: "Destinations", href: `/destinations#${matchedTrip.destinationSlug}` },
       ],
-      followUps: ["Best time to visit Nepal?", "What permits do I need?"],
     };
   }
 
-  // Specific Destination Match
-  const matchedDest = DESTS.find(
-    (d) =>
-      q.includes(norm(d.nameEn)) ||
-      q.includes(norm(d.slug.replace(/-/g, " "))) ||
-      (d.slug === "everest-region" && hasAny(q, ["everest", "khumbu", "namche", "lukla"])) ||
-      (d.slug === "annapurna" && hasAny(q, ["annapurna", "poon hill", "mardi"])) ||
-      (d.slug === "kathmandu" && hasAny(q, ["kathmandu", "patan", "bhaktapur", "boudha", "thamel"])),
-  );
-  if (matchedDest) {
+  if (hasAny(q, ["contact", "email", "phone", "agent", "human", "support", "partner", "sponsor", "advertise"])) {
     return {
-      answer: `${matchedDest.nameEn} is best visited during ${matchedDest.bestSeasonEn} (altitude ${matchedDest.altitude}, typical temperature ${matchedDest.tempRange}). Popular highlights include ${matchedDest.highlightsEn.join(", ")}.`,
+      answer: `You can message our Kathmandu team directly by clicking "Talk with agent" in the top navbar, or send us a note on our Contact page. Typical reply time is within ${siteConfig.legal.responseTimeEn}.`,
       links: [
-        { label: `${matchedDest.nameEn} guides`, href: `/guides?destination=${matchedDest.slug}` },
-        { label: "All destinations", href: `/destinations#${matchedDest.slug}` },
-      ],
-      followUps: ["Find a guide", "Sample trip costs"],
-    };
-  }
-
-  // Language / Legal / Partners
-  if (hasAny(q, ["nepali", "english", "language", "bhasha", "translate"])) {
-    return {
-      answer:
-        "Connect works in both English and Nepali across the website and mobile apps. You can switch languages anytime from the top navbar or inside this support window.",
-      links: [{ label: "Switch to Nepali", href: "/ne" }],
-      followUps: ["How it works", "Find a guide"],
-    };
-  }
-
-  if (hasAny(q, ["pan", "company registration", "tourism licence", "legal", "registered", "demo", "about connect", "who made", "who built"])) {
-    return {
-      answer:
-        "Connect is based in Kathmandu, Nepal and is currently in its pre-launch preview stage. Verified company registration and tourism licence documents will be published directly on our Safety and About pages once finalised.",
-      links: [
-        { label: "About Connect", href: "/about" },
-        { label: "Safety & documents", href: "/safety" },
-      ],
-      followUps: ["When will the app launch?", "Talk to a human"],
-    };
-  }
-
-  if (hasAny(q, ["advertise", "sponsor", "partner", "partnership", "hotel", "business"])) {
-    return {
-      answer:
-        "Nepali tourism businesses and sponsors can partner with Connect for destination sponsorships and brand placements. Visit our Partners page or contact our team directly to discuss options.",
-      links: [
-        { label: "Partners & advertise", href: "/advertise" },
         { label: "Contact page", href: "/contact" },
+        { label: "Partners & advertise", href: "/advertise" },
       ],
-      followUps: ["Talk to a human"],
+      escalate: true,
     };
   }
 
-  // Fallback overlap check across FAQs & Starter Blog Articles
-  let bestFaq = { score: 0, a: "" };
-  for (const f of SEED_FAQS) {
-    const s = scoreOverlap(q, `${f.qEn} ${f.aEn}`);
-    if (s > bestFaq.score) bestFaq = { score: s, a: f.aEn };
-  }
-  if (bestFaq.score >= 0.35) {
-    return {
-      answer: bestFaq.a,
-      links: [{ label: "How it works", href: "/how-it-works" }],
-      followUps: ["Find a guide", "Safety", "Talk to a human"],
-    };
-  }
-
+  // Overlap check against blog posts
   let bestPost = { score: 0, slug: "", title: "", excerpt: "" };
   for (const p of STARTER_POSTS) {
     const s = scoreOverlap(q, `${p.titleEn} ${p.excerptEn} ${p.bodyEn}`);
@@ -396,19 +294,17 @@ export function answerConnectQuery(rawQuestion: string): ChatReply {
   if (bestPost.score >= 0.35) {
     return {
       answer: `${bestPost.title}: ${bestPost.excerpt}`,
-      links: [{ label: `Read ${bestPost.title}`, href: `/blog/${bestPost.slug}` }],
-      followUps: ["Find a guide", "Talk to a human"],
+      links: [{ label: bestPost.title, href: `/blog/${bestPost.slug}` }],
     };
   }
 
+  // Polite steer back to Connect & Nepal travel
   return {
     answer:
-      "I can help with anything related to Connect, including verified local guides, how the apps work, safety checks, Nepal permits, and downloads. Would you like to browse those or message our team?",
+      "I am focused on helping with Connect Nepal and travelling in Nepal, including verified local guides, Connect User and Connect Guide apps, payments (eSewa, Khalti, Mobile Banking, Visa, Mastercard), safety, permits, and trip planning. Please ask about any of those, or click Talk with agent to reach our team.",
     links: [
-      { label: "Contact page", href: "/contact" },
       { label: "How it works", href: "/how-it-works" },
+      { label: "Contact page", href: "/contact" },
     ],
-    followUps: ["How it works", "Find a guide", "Safety", "Talk to a human"],
-    escalate: true,
   };
 }

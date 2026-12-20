@@ -68,7 +68,6 @@ export function Footer({ ctx }: { ctx: Ctx }) {
             {col(t("common.footer.legal"), [
               [t("common.link.terms"), "/terms"],
               [t("common.link.privacy"), "/privacy"],
-              [t("common.link.delete"), "/delete-account"],
             ])}
           </div>
 

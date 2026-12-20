@@ -12,6 +12,8 @@ import { Footer } from "@/components/Footer";
 import { CookieConsent } from "@/components/CookieConsent";
 import { WelcomeIntro } from "@/components/WelcomeIntro";
 import { LiveChat } from "@/components/LiveChat";
+import { AgentChat } from "@/components/AgentChat";
+import { ScrollToTop } from "@/components/ScrollToTop";
 import { LanguagePrompt } from "@/components/LanguagePrompt";
 import { PreferencesProvider } from "@/components/PreferencesProvider";
 import { PwaRegister } from "@/components/PwaRegister";
@@ -94,6 +96,13 @@ export default async function LocaleLayout({ children, params }: { children: Rea
             responseTime={settings.responseTime}
             whatsapp={settings.whatsapp}
           />
+          <AgentChat
+            locale={locale}
+            supportEmail={settings.supportEmail || settings.contactEmail || siteConfig.legal.supportEmail}
+            phone={settings.phone}
+            responseTime={settings.responseTime}
+          />
+          <ScrollToTop />
           <CookieConsent gaId={settings.gaId} pixelId={settings.metaPixelId} text={t("common.cookie.text")} accept={t("common.cookie.accept")} decline={t("common.cookie.decline")} />
           {siteConfig.analytics.plausibleDomain && (
             <Script defer data-domain={siteConfig.analytics.plausibleDomain} src="https://plausible.io/js/script.js" strategy="afterInteractive" />

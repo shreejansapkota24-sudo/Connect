@@ -227,7 +227,7 @@ export const CONTENT = {
   "beta.mandatory": ["Required update", "अनिवार्य अपडेट"],
   "beta.android.title": ["Install on Android", "एन्ड्रोइडमा इन्स्टल गर्ने तरिका"],
   "beta.android.1": ["Tap “Download APK (Beta)” on your Android phone.", "आफ्नो एन्ड्रोइड फोनमा “APK डाउनलोड (बेटा)” ट्याप गर्नुहोस्।"],
-  "beta.android.2": ["Open the downloaded file and allow “Install unknown apps” for your browser when prompted (Settings → Apps → Special access → Install unknown apps).", "डाउनलोड भएको फाइल खोल्नुहोस् र सोधिएमा ब्राउजरलाई “Install unknown apps” अनुमति दिनुहोस्।", "long"],
+  "beta.android.2": ["Open the downloaded file and allow Install unknown apps for your browser when prompted (Settings, Apps, Special access, Install unknown apps).", "डाउनलोड भएको फाइल खोल्नुहोस् र सोधिएमा ब्राउजरलाई Install unknown apps अनुमति दिनुहोस्।", "long"],
   "beta.android.3": ["Tap Install, then Open. If Play Protect mentions a test build, tap “Install anyway”.", "Install ट्याप गरी एप खोल्नुहोस्। परीक्षण बिल्डका लागि चेतावनी आए “Install anyway” छान्नुहोस्।", "long"],
   "beta.android.4": ["Optional: match the SHA-256 checksum shown here to verify your download.", "ऐच्छिक: फाइल सुरक्षित छ भनी पक्का गर्न यहाँ देखिएको SHA-256 चेकसम मिलाएर हेर्नुहोस्।", "long"],
   "beta.ios.title": ["Install on iPhone (TestFlight)", "आइफोनमा इन्स्टल (TestFlight)"],
@@ -281,7 +281,7 @@ export const CONTENT = {
   "blog.title": ["Travel guides & updates", "यात्रा जानकारी र अपडेट"],
   "blog.sub": ["Practical advice on Nepal permits, seasons, packing, and Connect news.", "नेपाल यात्राका परमिट, उपयुक्त सिजन, प्याकिङ र कनेक्टका ताजा अपडेट।"],
   "blog.empty": ["New stories coming soon.", "नयाँ लेखहरू छिट्टै आउँदैछन्।"],
-  "blog.back": ["← All articles", "← सबै लेखहरू"],
+  "blog.back": ["All articles", "सबै लेखहरू"],
 
   // ───────────────────────── help ─────────────────────────
   "help.title": ["Help centre", "सहायता केन्द्र"],
@@ -334,7 +334,7 @@ export const CONTENT = {
   "misc.404.title": ["Page not found", "पृष्ठ भेटिएन"],
   "misc.404.text": ["That page may have moved or doesn't exist.", "यो पृष्ठ सरेको हुन सक्छ वा उपलब्ध छैन।"],
   "misc.404.home": ["Back to home", "गृहपृष्ठमा फर्कनुहोस्"],
-  "misc.seo.home.title": ["Connect – Travel Nepal with verified local guides", "Connect – भरपर्दो स्थानीय गाइडसँग नेपाल घुम्नुहोस्"],
+  "misc.seo.home.title": ["Connect | Travel Nepal with verified local guides", "Connect | भरपर्दो स्थानीय गाइडसँग नेपाल घुम्नुहोस्"],
   "misc.seo.home.desc": ["Connect links travellers with verified local guides across Nepal. Browse profiles, chat directly, agree on a fair price, and book securely in the app.", "कनेक्टले यात्रुलाई नेपालभरका प्रमाणित स्थानीय गाइडसँग जोड्छ। गाइड छान्नुहोस्, सिधै कुरा गर्नुहोस्, र एपभित्रै सुरक्षित बुकिङ गर्नुहोस्।", "long"],
 } as const satisfies Record<string, Entry>;
 

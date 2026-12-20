@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { digits, href, isLocale, pick } from "@/lib/i18n";
+import { href, isLocale, pick } from "@/lib/i18n";
 import { siteCtx } from "@/lib/site";
 import { simpleMeta } from "@/lib/seo";
 import { getDestinationsWithCounts } from "@/data/destinations";
@@ -33,28 +33,24 @@ export default async function DestinationsPage({ params }: P) {
             {destinations.map((d, i) => {
               const name = pick(locale, d.nameEn, d.nameNe);
               return (
-                <Reveal key={d.slug} delay={(i % 3) * 60} className="card group flex flex-col overflow-hidden !p-0">
+                <Reveal key={d.slug} delay={(i % 3) * 70} className="card group flex flex-col overflow-hidden !p-0">
                   <article id={d.slug} className="flex flex-1 scroll-mt-24 flex-col">
                     <div className="relative aspect-[16/10] overflow-hidden bg-mountain">
-                      <Photo src={d.imageUrl} alt={name} sizes="(min-width:1024px) 33vw, (min-width:768px) 50vw, 100vw" className="transition-transform duration-700 ease-out group-hover:scale-105" />
+                      <Photo src={d.imageUrl} alt={name} sizes="(min-width:1024px) 33vw, (min-width:768px) 50vw, 100vw" className="transition-transform duration-500 ease-out group-hover:scale-105" />
                       <div className="absolute inset-0 bg-gradient-to-t from-mountain-deep/70 via-transparent to-black/15" />
-                      <div className="absolute inset-x-4 top-4 flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-black/40 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
+                      <div className="absolute left-4 top-4">
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-black/55 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
                           <Icon name="map" className="h-3 w-3 text-brand-light" />
                           {d.altitude}
-                        </span>
-                        <span className="rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-mountain shadow-sm">
-                          {digits(locale, d.guidesCount)} {t("home.dest.guides")}
                         </span>
                       </div>
                     </div>
 
                     <div className="flex flex-1 flex-col p-6">
-                      <h2 className="text-2xl font-extrabold">{name}</h2>
+                      <h2 className="text-2xl font-bold">{name}</h2>
                       <p className="mt-2 text-sm leading-relaxed text-ink-soft">{pick(locale, d.descEn, d.descNe)}</p>
 
-                      {/* Weather / Season mini card */}
-                      <dl className="mt-4 grid grid-cols-2 gap-2 rounded-2xl bg-cream p-3 text-xs dark:bg-slate-900">
+                      <dl className="mt-4 grid grid-cols-2 gap-2 rounded-xl bg-cream p-3 text-xs dark:bg-slate-900">
                         <div>
                           <dt className="font-semibold text-ink-mute">{isNe ? "उत्तम मौसम" : "Best season"}</dt>
                           <dd className="mt-0.5 font-bold text-mountain dark:text-white">{pick(locale, d.bestSeasonEn, d.bestSeasonNe)}</dd>
@@ -74,13 +70,13 @@ export default async function DestinationsPage({ params }: P) {
                         ))}
                       </ul>
 
-                      <div className="mt-5 flex items-center justify-between border-t border-stone-100 pt-4 dark:border-slate-800">
-                        <Link href={`${href(locale, "/guides")}?destination=${d.slug}#directory`} className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-deeper hover:text-brand">
-                          {isNe ? "गाइड हेर्नुहोस्" : "View guides"}
+                      <div className="mt-5 flex items-center justify-between border-t border-stone-200 pt-4 dark:border-slate-800">
+                        <Link href={href(locale, "/download")} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-deeper hover:text-brand dark:text-orange-300">
+                          {isNe ? "Connect एपमा हेर्नुहोस्" : "Explore in Connect app"}
                           <Icon name="arrow" className="h-4 w-4" />
                         </Link>
                         <Link href={href(locale, "/trips")} className="text-xs font-semibold text-ink-mute hover:text-mountain dark:hover:text-white">
-                          {isNe ? "यात्रा योजना →" : "Trips →"}
+                          {isNe ? "यात्रा योजना" : "Sample trips"}
                         </Link>
                       </div>
                     </div>

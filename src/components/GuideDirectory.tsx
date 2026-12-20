@@ -59,7 +59,7 @@ export function GuideCard({ g, locale }: { g: GuideProfile; locale: Locale }) {
         <div className="mt-4 flex items-center justify-between border-t border-stone-100 pt-3 text-xs text-ink-mute dark:border-slate-800">
           <span className="truncate">{g.languages.join(" · ")}</span>
           <span className="shrink-0 font-bold text-brand-deeper group-hover:translate-x-0.5 transition">
-            {isNe ? "प्रोफाइल" : "Profile"} →
+            {isNe ? "प्रोफाइल" : "Profile"}
           </span>
         </div>
       </div>
