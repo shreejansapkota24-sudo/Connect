@@ -28,7 +28,7 @@ export const CONTENT = {
   "common.ios": ["Download for iOS", "iOS का लागि डाउनलोड"],
   "common.recommended": ["Recommended for your device", "तपाईंको फोनका लागि उपयुक्त"],
   "common.scan": ["Scan to get Connect on your phone", "फोनमा एप राख्न स्क्यान गर्नुहोस्"],
-  "common.betaNote": ["Early beta build | preview release", "प्रारम्भिक बेटा संस्करण"],
+  "common.betaNote": ["Launching soon for Android and iOS", "Android र iOS का लागि छिट्टै आउँदैछ"],
   "common.learnMore": ["Learn more", "थप जान्नुहोस्"],
   "common.seeAll": ["View all", "सबै हेर्नुहोस्"],
   "common.readMore": ["Read more", "थप पढ्नुहोस्"],
@@ -136,7 +136,7 @@ export const CONTENT = {
   "home.testi.title": ["Early feedback from our beta", "बेटा प्रयोगकर्ताको अनुभव"],
   "home.faq.title": ["Got questions? We've got answers.", "मनमा लागेका प्रश्नहरू"],
   "home.cta.title": ["Ready for your next trip?", "अर्को यात्राको तयारीमा हुनुहुन्छ?"],
-  "home.cta.sub": ["Our mobile apps are launching soon. Join the list or preview what's coming.", "हाम्रो मोबाइल एप छिट्टै आउँदैछ। अहिले नै अपडेटका लागि जोडिनुहोस्।"],
+  "home.cta.sub": ["Be the first to know when Connect User and Connect Guide launch across Nepal.", "Connect User र Connect Guide लन्च हुनासाथ सबैभन्दा पहिले थाहा पाउनुहोस्।"],
 
   // ───────────────────────── tourists ─────────────────────────
   "tourists.title": ["Connect for Travellers", "यात्रुका लागि Connect"],
@@ -201,7 +201,7 @@ export const CONTENT = {
 
   // ───────────────────────── download ─────────────────────────
   "download.title": ["Get the Connect apps", "Connect एप डाउनलोड गर्नुहोस्"],
-  "download.sub": ["Two focused apps | one for travellers, one for local guides.", "दुईवटा सहज एप | एउटा यात्रुका लागि, अर्को स्थानीय गाइडका लागि।"],
+  "download.sub": ["Two focused apps, one for travellers and one for local guides.", "दुईवटा सहज एप, एउटा यात्रुका लागि र अर्को स्थानीय गाइडका लागि।"],
   "download.test.banner": ["Our apps are preparing for launch. Leave your email below and we'll send your download link first.", "हाम्रो एप छिट्टै आउँदैछ। तल इमेल छोड्नुहोस्, डाउनलोड खुल्नेबित्तिकै हामी तपाईंलाई पठाउनेछौं।"],
   "download.version": ["Version", "संस्करण"],
   "download.size": ["Size", "आकार"],

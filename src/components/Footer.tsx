@@ -57,6 +57,7 @@ export function Footer({ ctx }: { ctx: Ctx }) {
               [t("common.nav.tourists"), "/tourists"],
               [t("common.nav.guides"), "/guides"],
               [t("common.link.destinations"), "/destinations"],
+              [isNe ? "AI ट्रिप प्लानर" : "AI Trip Planner", "/trip-planner"],
               [isNe ? "यात्रा योजना" : "Sample Trips", "/trips"],
             ])}
             {col(t("common.footer.company"), [

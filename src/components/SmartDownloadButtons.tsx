@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { siteConfig } from "@/config/site";
-import type { Locale } from "@/lib/i18n";
+import { href, type Locale } from "@/lib/i18n";
 import { AndroidGlyph, AppleGlyph, Icon, PlayGlyph } from "./Icon";
 
 type Props = {
@@ -16,14 +17,17 @@ type Props = {
   /** Optional server-provided targets (when CMS database has published builds/store URLs) */
   hasDbAndroid?: boolean;
   hasDbIos?: boolean;
+  /** Optional dominant launch layout used in Hero/FinalCta (collapses scattered pre-launch buttons) */
+  launchSecondaryHref?: string;
+  launchSecondaryLabel?: string;
 };
 
 /**
  * Smart device-aware download control:
- *  - Detects Android / iOS / Desktop and highlights the matching platform
- *  - Reads config/site.ts (+ optional CMS build availability)
- *  - When an APK / TestFlight / Store URL is set → real download/redirect via `/go/<app>/<platform>?src=...`
- *  - When URL is empty → displays honest "APK coming soon" / "iOS coming soon" + inline "Notify me" capture
+ *  - When real APK / TestFlight / Store URLs are configured, shows direct download / store buttons.
+ *  - When pre-launch (URLs empty) and `launchSecondaryHref` is provided, shows ONE dominant
+ *    "Join the launch list" primary CTA + ONE clean secondary link (reduces scattered CTAs).
+ *  - Otherwise (Download page, Footer, Guide banner), shows clean platform notify buttons.
  */
 export function SmartDownloadButtons({
   locale,
@@ -35,15 +39,18 @@ export function SmartDownloadButtons({
   align = "start",
   hasDbAndroid = false,
   hasDbIos = false,
+  launchSecondaryHref,
+  launchSecondaryLabel,
 }: Props) {
   const isNe = locale === "ne";
   const cfg = siteConfig.apps[app];
 
   const hasAndroid = mode === "LIVE" ? Boolean(cfg.playStoreUrl || hasDbAndroid) : Boolean(cfg.apkUrl || hasDbAndroid);
   const hasIos = mode === "LIVE" ? Boolean(cfg.appStoreUrl || hasDbIos) : Boolean(cfg.testflightUrl || hasDbIos);
+  const hasAnyBuild = hasAndroid || hasIos;
 
   const [device, setDevice] = useState<"android" | "ios" | "desktop">("desktop");
-  const [notifyPlatform, setNotifyPlatform] = useState<"android" | "ios" | null>(null);
+  const [notifyPlatform, setNotifyPlatform] = useState<"android" | "ios" | "both" | null>(null);
   const [status, setStatus] = useState<"idle" | "sending" | "ok" | "err">("idle");
   const startedAt = useRef(0);
 
@@ -59,7 +66,7 @@ export function SmartDownloadButtons({
     setStatus("sending");
     const fd = new FormData(e.currentTarget);
     fd.set("app", cfg.nameEn);
-    fd.set("platform", notifyPlatform || "android");
+    fd.set("platform", notifyPlatform === "both" ? "android-ios" : notifyPlatform || "android");
     fd.set("_t", String(Math.min(startedAt.current || Date.now() - 4000, Date.now() - 3500)));
     try {
       const res = await fetch("/api/forms/notify", { method: "POST", body: fd });
@@ -70,7 +77,7 @@ export function SmartDownloadButtons({
     }
   }
 
-  const pad = size === "lg" ? "px-6 py-3.5" : "px-5 py-2.5 text-sm";
+  const pad = size === "lg" ? "px-6 py-3.5" : "px-4 py-2.5 text-sm";
   const baseBtn =
     variant === "onBrand"
       ? "bg-white text-[#A83800] hover:bg-cream"
@@ -125,63 +132,103 @@ export function SmartDownloadButtons({
       </a>
     );
 
+  const isCollapsedLaunchMode = !hasAnyBuild && Boolean(launchSecondaryHref);
+
   return (
     <div className={align === "center" ? "flex flex-col items-center" : ""}>
-      <div data-device={device} className={`flex flex-wrap gap-3 ${align === "center" ? "justify-center" : ""}`}>
-        {hasAndroid ? (
-          androidReady
-        ) : (
+      {isCollapsedLaunchMode ? (
+        <div className={`flex flex-wrap items-center gap-3 ${align === "center" ? "justify-center" : ""}`}>
           <button
             type="button"
             onClick={() => {
-              setNotifyPlatform("android");
+              setNotifyPlatform("both");
               setStatus("idle");
             }}
-            data-platform="android"
-            data-reco={recoLabel}
-            className={`btn ${pad} ${baseBtn}`}
+            className={`btn ${pad} ${baseBtn} shadow-glow`}
           >
-            <AndroidGlyph className="h-5 w-5" />
-            {isNe ? "APK छिट्टै आउँदैछ | सूचित गर्नुहोस्" : "APK coming soon | Notify me"}
+            {isNe ? "लन्च सूचीमा जोडिनुहोस्" : "Join the launch list"}
+            <Icon name="arrow" className="h-4 w-4" />
           </button>
-        )}
 
-        {hasIos ? (
-          iosReady
-        ) : (
-          <button
-            type="button"
-            onClick={() => {
-              setNotifyPlatform("ios");
-              setStatus("idle");
-            }}
-            data-platform="ios"
-            data-reco={recoLabel}
-            className={`btn ${pad} ${variant === "onBrand" ? "border border-white/35 bg-white/10 text-white hover:bg-white/20" : "btn-outline"}`}
-          >
-            <AppleGlyph className="h-5 w-5" />
-            {isNe ? "iOS छिट्टै आउँदैछ" : "iOS coming soon"}
-          </button>
-        )}
-      </div>
+          {launchSecondaryHref && (
+            <Link
+              href={launchSecondaryHref.startsWith("#") ? launchSecondaryHref : href(locale, launchSecondaryHref)}
+              className={`btn ${pad} ${
+                variant === "onBrand" || variant === "dark"
+                  ? "border border-white/30 bg-white/10 text-white hover:bg-white/20"
+                  : "btn-outline"
+              }`}
+            >
+              {launchSecondaryLabel || (isNe ? "एप झलक हेर्नुहोस्" : "Preview the app")}
+            </Link>
+          )}
+        </div>
+      ) : (
+        <div data-device={device} className={`flex flex-wrap gap-3 ${align === "center" ? "justify-center" : ""}`}>
+          {hasAndroid ? (
+            androidReady
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setNotifyPlatform("android");
+                setStatus("idle");
+              }}
+              data-platform="android"
+              data-reco={recoLabel}
+              className={`btn ${pad} ${baseBtn}`}
+            >
+              <AndroidGlyph className="h-4 w-4" />
+              {isNe ? "Android लन्च सूचना" : "Notify me for Android"}
+            </button>
+          )}
 
-      {/* Inline Notify Me email capture when APK/iOS link is pending */}
+          {hasIos ? (
+            iosReady
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setNotifyPlatform("ios");
+                setStatus("idle");
+              }}
+              data-platform="ios"
+              data-reco={recoLabel}
+              className={`btn ${pad} ${variant === "onBrand" || variant === "dark" ? "border border-white/30 bg-white/10 text-white hover:bg-white/20" : "btn-outline"}`}
+            >
+              <AppleGlyph className="h-4 w-4" />
+              {isNe ? "iOS लन्च सूचना" : "Notify me for iOS"}
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Inline Notify Me email capture */}
       {notifyPlatform && (
         <div className="mt-4 w-full max-w-md rounded-2xl border border-stone-200 bg-white p-4 text-left text-stone-900 shadow-lift dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-sm font-bold">
-              {isNe
-                ? `${cfg.nameEn} (${notifyPlatform === "android" ? "Android APK" : "iOS"}) उपलब्ध हुनासाथ जानकारी पाउनुहोस्`
-                : `Get notified when ${cfg.nameEn} (${notifyPlatform === "android" ? "Android APK" : "iOS"}) drops`}
+            <p className="text-sm font-semibold">
+              {notifyPlatform === "both"
+                ? isNe
+                  ? `${cfg.nameEn} Android र iOS मा आउनासाथ थाहा पाउनुहोस्`
+                  : `Be first to know when ${cfg.nameEn} launches on Android and iOS`
+                : isNe
+                  ? `${cfg.nameEn} (${notifyPlatform === "android" ? "Android" : "iOS"}) उपलब्ध हुनासाथ जानकारी पाउनुहोस्`
+                  : `Get notified when ${cfg.nameEn} (${notifyPlatform === "android" ? "Android" : "iOS"}) is ready`}
             </p>
-            <button type="button" onClick={() => setNotifyPlatform(null)} aria-label="Close" className="inline-flex h-8 w-8 items-center justify-center rounded-full hover:bg-stone-100 dark:hover:bg-slate-800">
+            <button
+              type="button"
+              onClick={() => setNotifyPlatform(null)}
+              aria-label="Close notification form"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-stone-100 dark:hover:bg-slate-800"
+            >
               <Icon name="close" className="h-4 w-4" />
             </button>
           </div>
           {status === "ok" ? (
-            <p className="mt-2.5 flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+            <p className="mt-2.5 flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
               <Icon name="checkCircle" className="h-4 w-4 shrink-0" />
-              {isNe ? "दर्ता भयो! एप तयार हुनासाथ हामी इमेल पठाउँछौं।" : "You're on the list! We'll email you the moment the build is ready."}
+              {isNe ? "दर्ता भयो! एप तयार हुनासाथ हामी इमेल पठाउँछौं।" : "You are on the list. We will email you as soon as the app is ready."}
             </p>
           ) : (
             <form onSubmit={onNotifySubmit} className="mt-3 flex flex-col gap-2 sm:flex-row">
@@ -194,7 +241,7 @@ export function SmartDownloadButtons({
                 className="field flex-1 !py-2.5"
               />
               <button type="submit" disabled={status === "sending"} className="btn btn-primary shrink-0 !px-5 !py-2.5 text-sm">
-                {status === "sending" ? (isNe ? "पठाउँदै…" : "Saving…") : isNe ? "सूचित गर्नुहोस्" : "Notify me"}
+                {status === "sending" ? (isNe ? "पठाउँदै..." : "Saving...") : isNe ? "जोडिनुहोस्" : "Notify me"}
               </button>
             </form>
           )}

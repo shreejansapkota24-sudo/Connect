@@ -17,7 +17,7 @@ function rateLimited(ip: string): boolean {
 type HistoryMsg = { role: string; text: string };
 
 /** Streams text chunks from Anthropic Claude API if ANTHROPIC_API_KEY is configured. */
-async function streamFromClaude(message: string, history: HistoryMsg[], apiKey: string): Promise<ReadableStream<Uint8Array>> {
+async function streamFromClaude(message: string, history: HistoryMsg[], locale: "en" | "ne", apiKey: string): Promise<ReadableStream<Uint8Array>> {
   const messages = [
     ...history.slice(-8).map((m) => ({
       role: m.role === "user" ? "user" : "assistant",
@@ -38,7 +38,7 @@ async function streamFromClaude(message: string, history: HistoryMsg[], apiKey: 
       max_tokens: 450,
       temperature: 0.3,
       stream: true,
-      system: buildConnectSystemPrompt(),
+      system: buildConnectSystemPrompt(locale),
       messages,
     }),
     signal: AbortSignal.timeout(20000),
@@ -84,7 +84,7 @@ async function streamFromClaude(message: string, history: HistoryMsg[], apiKey: 
 }
 
 /** Streams text chunks from Google Gemini API if GEMINI_API_KEY is configured. */
-async function streamFromGemini(message: string, history: HistoryMsg[], apiKey: string): Promise<ReadableStream<Uint8Array>> {
+async function streamFromGemini(message: string, history: HistoryMsg[], locale: "en" | "ne", apiKey: string): Promise<ReadableStream<Uint8Array>> {
   const contents = [
     ...history.slice(-8).map((m) => ({
       role: m.role === "user" ? "user" : "model",
@@ -100,7 +100,7 @@ async function streamFromGemini(message: string, history: HistoryMsg[], apiKey: 
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: buildConnectSystemPrompt() }] },
+        systemInstruction: { parts: [{ text: buildConnectSystemPrompt(locale) }] },
         contents,
         generationConfig: { temperature: 0.3, maxOutputTokens: 450 },
       }),
@@ -149,8 +149,8 @@ async function streamFromGemini(message: string, history: HistoryMsg[], apiKey: 
 }
 
 /** Streams a grounded local answer smoothly in small word chunks when no external LLM key is configured. */
-function streamFromLocalKnowledge(message: string): ReadableStream<Uint8Array> {
-  const reply = answerConnectQuery(message);
+function streamFromLocalKnowledge(message: string, locale: "en" | "ne"): ReadableStream<Uint8Array> {
+  const reply = answerConnectQuery(message, locale);
   const words = reply.answer.split(" ");
   const encoder = new TextEncoder();
 
@@ -174,10 +174,12 @@ export async function POST(req: NextRequest) {
 
   let message = "";
   let history: HistoryMsg[] = [];
+  let locale: "en" | "ne" = "en";
   try {
-    const body = (await req.json()) as { message?: unknown; history?: HistoryMsg[] };
+    const body = (await req.json()) as { message?: unknown; history?: HistoryMsg[]; locale?: unknown };
     message = typeof body.message === "string" ? body.message.trim().slice(0, 1000) : "";
     history = Array.isArray(body.history) ? body.history : [];
+    locale = body.locale === "ne" ? "ne" : "en";
   } catch {
     return new Response("Could not read your message. Please try again.", { status: 400 });
   }
@@ -195,22 +197,22 @@ export async function POST(req: NextRequest) {
 
     if (claudeKey) {
       try {
-        stream = await streamFromClaude(message, history, claudeKey);
+        stream = await streamFromClaude(message, history, locale, claudeKey);
         provider = "claude";
       } catch {
-        stream = streamFromLocalKnowledge(message);
+        stream = streamFromLocalKnowledge(message, locale);
         provider = "local-fallback";
       }
     } else if (geminiKey) {
       try {
-        stream = await streamFromGemini(message, history, geminiKey);
+        stream = await streamFromGemini(message, history, locale, geminiKey);
         provider = "gemini";
       } catch {
-        stream = streamFromLocalKnowledge(message);
+        stream = streamFromLocalKnowledge(message, locale);
         provider = "local-fallback";
       }
     } else {
-      stream = streamFromLocalKnowledge(message);
+      stream = streamFromLocalKnowledge(message, locale);
     }
 
     return new Response(stream, {

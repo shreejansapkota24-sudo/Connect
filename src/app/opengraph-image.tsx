@@ -64,7 +64,7 @@ export default function OpenGraphImage() {
         </div>
 
         <div style={{ display: "flex", fontSize: 22, color: "#94A3B8" }}>
-          connect-rosy-eta.vercel.app
+          www.connectnepal.me
         </div>
       </div>
     ),

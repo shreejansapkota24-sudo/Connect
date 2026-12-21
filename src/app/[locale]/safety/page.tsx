@@ -30,7 +30,7 @@ export default async function SafetyPage({ params }: P) {
       ]
     : [
         { step: "01", title: "Submit documents", text: "Guides upload government ID, applicable guide licence, and a clear profile photo." },
-        { step: "02", title: "Manual review", text: "Our Nepal operations team manually verifies identity and credentials — never auto-approved." },
+        { step: "02", title: "Manual review", text: "Our Nepal operations team manually verifies identity and credentials, never auto-approved." },
         { step: "03", title: "Approved", text: "Once cleared, the account receives a Verified badge and unlocks tour creation." },
         { step: "04", title: "Live on Connect", text: "Only approved guides can appear in search, accept bookings and receive traveller reviews." },
       ];
@@ -73,35 +73,37 @@ export default async function SafetyPage({ params }: P) {
         </div>
       </section>
 
-      {/* Cancellation & Refund Policy summary */}
+      {/* Protected bookings & trip changes */}
       <section className="section" id="cancellation">
         <div className="wrap max-w-4xl">
-          <div className="rounded-4xl border border-stone-200/80 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-[#101C30] sm:p-10">
-            <span className="eyebrow">{isNe ? "रद्द र फिर्ता नीति" : "Cancellation & Refund Policy"}</span>
-            <h2 className="mt-3 text-2xl font-extrabold sm:text-3xl">{isNe ? "स्पष्ट रद्द र फिर्ता सर्तहरू" : "Clear cancellation & refund summary"}</h2>
+          <div className="rounded-3xl border border-stone-200/80 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-[#101C30] sm:p-10">
+            <span className="eyebrow">{isNe ? "सुरक्षित बुकिङ र परिवर्तन" : "Protected Bookings & Trip Changes"}</span>
+            <h2 className="mt-3 text-2xl font-bold sm:text-3xl">
+              {isNe ? "यात्रामा परिवर्तन वा समस्या आए के हुन्छ?" : "What happens if plans change or an issue arises"}
+            </h2>
             <ul className="mt-5 space-y-3 text-sm leading-relaxed text-ink-soft sm:text-base">
               <li className="flex items-start gap-2.5">
                 <Icon name="check" className="mt-1 h-4 w-4 shrink-0 text-brand" />
                 <span>
                   {isNe
-                    ? "यात्रा सुरु हुनु ७+ दिन अघि रद्द गर्दा पूर्ण फिर्ता (भुक्तानी प्रदायक शुल्क बाहेक)।"
-                    : "Cancel 7+ days before trip start for a full refund (excluding any non-refundable third-party permit/flight fees)."}
+                    ? "हरेक बुकिङ पुष्टि गर्नुअघि रद्द तथा परिवर्तन सम्बन्धी सर्तहरू Connect मोबाइल एपभित्र स्पष्ट देखाइनेछ।"
+                    : "Applicable cancellation and rescheduling terms will be shown clearly inside the Connect mobile app before you confirm any booking."}
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
                 <Icon name="check" className="mt-1 h-4 w-4 shrink-0 text-brand" />
                 <span>
                   {isNe
-                    ? "३–६ दिन अघि रद्द गर्दा ५०% फिर्ता वा गाइडको सहमतिमा मिति सार्ने विकल्प।"
-                    : "Cancel 3–6 days prior for a 50% refund or free date reschedule agreed in chat with your guide."}
+                    ? "सहमति भएको मिति, मार्ग र मूल्य सम्बन्धी सबै च्याट अभिलेख एपभित्रै सुरक्षित रहन्छन्।"
+                    : "Keeping trip planning, dates, and price agreements inside Connect chat ensures a clear record protects both traveller and guide."}
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
                 <Icon name="check" className="mt-1 h-4 w-4 shrink-0 text-brand" />
                 <span>
                   {isNe
-                    ? "गाइडले रद्द गरेमा वा गम्भीर मौसमी अवरोध भएमा १००% फिर्ता वा वैकल्पिक प्रमाणित गाइड।"
-                    : "If a guide cancels or verified weather/safety closures prevent departure, travellers receive a 100% refund or a verified replacement guide."}
+                    ? "मौसम अवरोध, गाइड रद्द वा विवाद आएमा काठमाडौँस्थित हाम्रो सहयोग टोलीले अभिलेख हेरेर निष्पक्ष समाधानमा मद्दत गर्छ।"
+                    : "If weather disruptions, guide cancellations, or disputes occur, our Kathmandu support team reviews the in-app record to help resolve the situation fairly."}
                 </span>
               </li>
             </ul>
@@ -118,7 +120,7 @@ export default async function SafetyPage({ params }: P) {
             sub={
               isNe
                 ? "दर्ता र इजाजतपत्र कागजातहरू जारी हुनासाथ यहाँ सार्वजनिक गरिनेछ।"
-                : "Company registration, PAN and tourism licence certificates will be published here once issued — no placeholder numbers."
+                : "Company registration, PAN and tourism licence certificates will be published here once issued. No placeholder numbers are shown."
             }
           />
           <DocumentsGallery locale={locale} />

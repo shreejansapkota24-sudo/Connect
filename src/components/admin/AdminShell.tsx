@@ -20,6 +20,7 @@ const NAV: NavItem[] = [
   { href: "/admin/manage/posts", label: "Blog posts", module: "entities", group: "Content" },
   { href: "/admin/manage/testimonials", label: "Testimonials", module: "entities", group: "Content" },
   { href: "/admin/manage/legal", label: "Legal pages", module: "legal", group: "Content" },
+  { href: "/admin/support", label: "Live Support", module: "support", group: "Inbox" },
   { href: "/admin/leads", label: "Forms & leads", module: "leads", group: "Inbox" },
   { href: "/admin/manage/redirects", label: "Redirects", module: "redirects", group: "System" },
   { href: "/admin/settings", label: "Settings", module: "settings", group: "System" },

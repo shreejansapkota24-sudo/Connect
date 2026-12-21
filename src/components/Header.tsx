@@ -112,7 +112,7 @@ export function Header({
           : "border-stone-200 bg-white dark:border-slate-800 dark:bg-[#0B1322]"
       }`}
     >
-      <div className="mx-auto flex h-[70px] w-full max-w-[1260px] items-center justify-between gap-2 px-4 sm:px-6">
+      <div className="mx-auto flex h-[70px] w-full max-w-[1280px] items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
         <Link href={locale === "ne" ? "/ne" : "/"} className="shrink-0 transition-opacity duration-200 hover:opacity-85" aria-label={siteName}>
           <BrandLogo logoUrl={logoUrl} siteName={siteName} dark={theme === "dark"} />
         </Link>
@@ -180,7 +180,7 @@ export function Header({
           aria-label={menuLabel}
           className="fixed inset-0 z-50 flex h-[100dvh] flex-col bg-white dark:bg-[#0B1322] xl:hidden"
         >
-          <div className="mx-auto flex h-[70px] w-full max-w-[1260px] items-center justify-between border-b border-stone-200 px-4 dark:border-slate-800 sm:px-6">
+          <div className="mx-auto flex h-[70px] w-full max-w-[1280px] items-center justify-between border-b border-stone-200 px-4 dark:border-slate-800 sm:px-6">
             <BrandLogo logoUrl={logoUrl} siteName={siteName} dark={theme === "dark"} />
             <button
               ref={closeBtnRef}

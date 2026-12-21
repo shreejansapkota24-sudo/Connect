@@ -40,6 +40,7 @@ model User {
   createdAt    DateTime      @default(now())
   lastLoginAt  DateTime?
   logs         ActivityLog[]
+  supportAgent SupportAgent?
 }
 
 model ActivityLog {
@@ -235,4 +236,68 @@ model Event {
   createdAt DateTime @default(now())
 
   @@index([type, createdAt])
+}
+
+// ───────────────────────── Real Human-Agent Support System ─────────────────────────
+
+enum SupportConversationStatus {
+  QUEUED
+  ACTIVE
+  ENDED
+}
+
+enum SupportSenderType {
+  VISITOR
+  AGENT
+  SYSTEM
+}
+
+model SupportAgent {
+  id            String                @id @default(cuid())
+  userId        String?               @unique
+  name          String
+  email         String                @unique
+  avatarUrl     String                @default("")
+  isOnline      Boolean               @default(false)
+  lastSeenAt    DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+  user          User?                 @relation(fields: [userId], references: [id], onDelete: SetNull)
+  conversations SupportConversation[]
+}
+
+model SupportConversation {
+  id              String                    @id @default(cuid())
+  visitorId       String
+  visitorName     String                    @default("")
+  visitorEmail    String                    @default("")
+  locale          String                    @default("en")
+  status          SupportConversationStatus @default(QUEUED)
+  assignedAgentId String?
+  rating          Int?
+  feedback        String                    @default("")
+  visitorTypingAt DateTime?
+  agentTypingAt   DateTime?
+  acceptedAt      DateTime?
+  endedAt         DateTime?
+  endedBy         String                    @default("")
+  createdAt       DateTime                  @default(now())
+  updatedAt       DateTime                  @updatedAt
+  assignedAgent   SupportAgent?             @relation(fields: [assignedAgentId], references: [id], onDelete: SetNull)
+  messages        SupportMessage[]
+
+  @@index([status, createdAt])
+  @@index([visitorId, createdAt])
+}
+
+model SupportMessage {
+  id             String              @id @default(cuid())
+  conversationId String
+  senderType     SupportSenderType
+  senderName     String              @default("")
+  body           String
+  deliveredAt    DateTime            @default(now())
+  createdAt      DateTime            @default(now())
+  conversation   SupportConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
 }

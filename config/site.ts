@@ -55,7 +55,7 @@ export interface PaymentMethodConfig {
 
 export type CurrencyCode = "NPR" | "USD" | "EUR";
 
-const rawSiteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://connect-rosy-eta.vercel.app").replace(/\/+$/, "");
+const rawSiteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.connectnepal.me").replace(/\/+$/, "");
 
 export const siteConfig = {
   /** Public canonical URL (used for metadataBase, canonical, OG tags, sitemap, QR codes). */
@@ -183,13 +183,16 @@ export const siteConfig = {
     },
   ] as LegalDocumentItem[],
 
-  /** Accepted payment options inside the Connect mobile app (official logo files in /public/assets/payments/). */
+  /**
+   * In-app payment methods are pending final confirmation before launch.
+   * Keep all entries disabled (`enabled: false`) so no unconfirmed payment method is advertised.
+   */
   paymentMethods: [
-    { id: "esewa", name: "eSewa", logoUrl: "/assets/payments/esewa.png", enabled: true },
-    { id: "khalti", name: "Khalti", logoUrl: "/assets/payments/khalti.png", enabled: true },
-    { id: "mobile-banking", name: "Mobile Banking", logoUrl: "/assets/payments/mobile-banking.png", enabled: true },
-    { id: "visa", name: "Visa", logoUrl: "/assets/payments/visa.png", enabled: true },
-    { id: "mastercard", name: "Mastercard", logoUrl: "/assets/payments/mastercard.png", enabled: true },
+    { id: "esewa", name: "eSewa", logoUrl: "/assets/payments/esewa.png", enabled: false },
+    { id: "khalti", name: "Khalti", logoUrl: "/assets/payments/khalti.png", enabled: false },
+    { id: "mobile-banking", name: "Mobile Banking", logoUrl: "/assets/payments/mobile-banking.png", enabled: false },
+    { id: "visa", name: "Visa", logoUrl: "/assets/payments/visa.png", enabled: false },
+    { id: "mastercard", name: "Mastercard", logoUrl: "/assets/payments/mastercard.png", enabled: false },
   ] satisfies PaymentMethodConfig[],
 
   /**

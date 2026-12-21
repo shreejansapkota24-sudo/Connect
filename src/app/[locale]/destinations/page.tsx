@@ -71,8 +71,8 @@ export default async function DestinationsPage({ params }: P) {
                       </ul>
 
                       <div className="mt-5 flex items-center justify-between border-t border-stone-200 pt-4 dark:border-slate-800">
-                        <Link href={href(locale, "/download")} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-deeper hover:text-brand dark:text-orange-300">
-                          {isNe ? "Connect एपमा हेर्नुहोस्" : "Explore in Connect app"}
+                        <Link href={href(locale, `/destinations/${d.slug}`)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-deeper hover:text-brand dark:text-orange-300">
+                          {isNe ? `${name} विवरण` : `Explore ${name}`}
                           <Icon name="arrow" className="h-4 w-4" />
                         </Link>
                         <Link href={href(locale, "/trips")} className="text-xs font-semibold text-ink-mute hover:text-mountain dark:hover:text-white">

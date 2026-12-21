@@ -77,8 +77,10 @@ export const getSettings = cache(async (): Promise<Settings> => {
 });
 
 export function siteUrl(s?: Settings): string {
-  const u = s?.siteUrl || siteConfig.siteUrl;
-  return u.replace(/\/+$/, "");
+  const candidate = (s?.siteUrl || siteConfig.siteUrl).trim();
+  const isStaleHost = !candidate || /localhost|127\.0\.0\.1|vercel\.app/i.test(candidate);
+  const resolved = isStaleHost ? siteConfig.siteUrl : candidate;
+  return resolved.replace(/\/+$/, "");
 }
 
 export const HOME_SECTIONS = [

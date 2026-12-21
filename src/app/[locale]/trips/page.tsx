@@ -46,8 +46,8 @@ export default async function TripsPage({ params }: P) {
       >
         <div className="flex flex-wrap items-center gap-4">
           <CurrencySwitcher />
-          <Link href={href(locale, "/download")} className="btn btn-primary text-sm">
-            {isNe ? "एप लन्च अपडेट पाउनुहोस्" : "Coming soon on Connect User app"}
+          <Link href={href(locale, "/trip-planner")} className="btn btn-primary text-sm">
+            {isNe ? "AI ट्रिप प्लानर खोल्नुहोस्" : "Open AI Trip Planner"}
           </Link>
         </div>
       </PageHero>

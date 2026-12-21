@@ -5,11 +5,11 @@
 
 export const SEED_DESTINATIONS = [
   { slug: "kathmandu", nameEn: "Kathmandu", nameNe: "काठमाडौँ", descEn: "Ancient temples, living heritage and the vibrant heart of Nepal.", descNe: "प्राचीन मन्दिर, जीवित सम्पदा र नेपालको जीवन्त केन्द्र।", imageUrl: "/images/kathmandu.jpg", guidesCount: 42, sortOrder: 1 },
-  { slug: "pokhara", nameEn: "Pokhara", nameNe: "पोखरा", descEn: "Lakeside calm beneath the Annapurna range – the gateway to treks and adventure.", descNe: "अन्नपूर्ण पर्वतमाला मुनिको तालको शान्ति – ट्रेक र साहसिक यात्राको प्रवेशद्वार।", imageUrl: "/images/pokhara.jpg", guidesCount: 34, sortOrder: 2 },
+  { slug: "pokhara", nameEn: "Pokhara", nameNe: "पोखरा", descEn: "Lakeside calm beneath the Annapurna range, the gateway to treks and adventure.", descNe: "अन्नपूर्ण पर्वतमाला मुनिको तालको शान्ति, ट्रेक र साहसिक यात्राको प्रवेशद्वार।", imageUrl: "/images/pokhara.jpg", guidesCount: 34, sortOrder: 2 },
   { slug: "chitwan", nameEn: "Chitwan", nameNe: "चितवन", descEn: "Jungle safaris, one-horned rhinos and Tharu culture in the Terai.", descNe: "तराईमा जंगल सफारी, एकसिंगे गैंडा र थारु संस्कृति।", imageUrl: "/images/chitwan.jpg", guidesCount: 18, sortOrder: 3 },
   { slug: "everest-region", nameEn: "Everest Region", nameNe: "सगरमाथा क्षेत्र", descEn: "Sherpa villages and the world's highest peaks on the classic Khumbu trails.", descNe: "खुम्बुका परम्परागत बाटोमा शेर्पा गाउँ र विश्वका अग्ला हिमशिखर।", imageUrl: "/images/everest.jpg", guidesCount: 28, sortOrder: 4 },
   { slug: "annapurna", nameEn: "Annapurna", nameNe: "अन्नपूर्ण", descEn: "Diverse landscapes from subtropical forest to high alpine passes.", descNe: "उपोष्णकटिबन्धीय जंगलदेखि उच्च हिमाली भञ्ज्याङसम्मका विविध दृश्य।", imageUrl: "", guidesCount: 22, sortOrder: 5 },
-  { slug: "lumbini", nameEn: "Lumbini", nameNe: "लुम्बिनी", descEn: "The birthplace of Buddha – a peaceful pilgrimage and heritage site.", descNe: "बुद्धको जन्मस्थल – शान्त तीर्थस्थल र सम्पदा क्षेत्र।", imageUrl: "", guidesCount: 14, sortOrder: 6 },
+  { slug: "lumbini", nameEn: "Lumbini", nameNe: "लुम्बिनी", descEn: "The birthplace of Buddha, a peaceful pilgrimage and heritage site.", descNe: "बुद्धको जन्मस्थल, शान्त तीर्थस्थल र सम्पदा क्षेत्र।", imageUrl: "", guidesCount: 14, sortOrder: 6 },
 ];
 
 export const SEED_FAQ_CATEGORIES = [

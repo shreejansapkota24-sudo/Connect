@@ -42,11 +42,11 @@ export async function getCurrentUser(): Promise<User | null> {
   }
 }
 
-export type AdminModule = "dashboard" | "builds" | "content" | "home" | "entities" | "leads" | "legal" | "settings" | "users" | "redirects" | "activity";
+export type AdminModule = "dashboard" | "builds" | "content" | "home" | "entities" | "leads" | "support" | "legal" | "settings" | "users" | "redirects" | "activity";
 
 const PERMS: Record<Role, AdminModule[]> = {
-  ADMIN: ["dashboard", "builds", "content", "home", "entities", "leads", "legal", "settings", "users", "redirects", "activity"],
-  EDITOR: ["dashboard", "content", "home", "entities", "leads", "legal", "redirects"],
+  ADMIN: ["dashboard", "builds", "content", "home", "entities", "leads", "support", "legal", "settings", "users", "redirects", "activity"],
+  EDITOR: ["dashboard", "content", "home", "entities", "leads", "support", "legal", "redirects"],
   RELEASE_MANAGER: ["dashboard", "builds"],
 };
 

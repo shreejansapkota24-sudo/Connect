@@ -14,7 +14,7 @@ export function AppShowcase({ locale }: { locale: Locale }) {
   const isNe = locale === "ne";
 
   return (
-    <div className="mt-14 overflow-hidden rounded-2xl border border-stone-200 bg-white p-6 dark:border-slate-800 dark:bg-[#101C30] sm:p-10">
+    <div id="app-preview" className="mt-14 scroll-mt-24 overflow-hidden rounded-2xl border border-stone-200 bg-white p-6 dark:border-slate-800 dark:bg-[#101C30] sm:p-10">
       <div className="grid items-center gap-10 lg:grid-cols-12">
         <div className="lg:col-span-6">
           <span className="eyebrow">
@@ -40,9 +40,17 @@ export function AppShowcase({ locale }: { locale: Locale }) {
                 : "Once your ID and guide licence are verified by our team, set your own daily rates and reply to direct booking enquiries from travellers."}
           </p>
 
-          <div className="mt-6 inline-flex rounded-xl border border-stone-200 bg-stone-50 p-1 dark:border-slate-700 dark:bg-slate-900">
+          <div
+            role="tablist"
+            aria-label={isNe ? "एप छान्नुहोस्" : "Select app preview"}
+            className="mt-6 inline-flex rounded-xl border border-stone-200 bg-stone-50 p-1 dark:border-slate-700 dark:bg-slate-900"
+          >
             <button
+              id="app-tab-user"
+              role="tab"
               type="button"
+              aria-selected={view === "user"}
+              aria-controls="app-preview-panel"
               onClick={() => setView("user")}
               className={`min-h-[40px] rounded-lg px-4 py-2 text-xs font-semibold transition sm:text-sm ${
                 view === "user" ? "bg-mountain text-white dark:bg-white dark:text-mountain" : "text-stone-700 hover:text-mountain dark:text-slate-300"
@@ -51,7 +59,11 @@ export function AppShowcase({ locale }: { locale: Locale }) {
               Connect User
             </button>
             <button
+              id="app-tab-guide"
+              role="tab"
               type="button"
+              aria-selected={view === "guide"}
+              aria-controls="app-preview-panel"
               onClick={() => setView("guide")}
               className={`min-h-[40px] rounded-lg px-4 py-2 text-xs font-semibold transition sm:text-sm ${
                 view === "guide" ? "bg-[#C94100] text-white" : "text-stone-700 hover:text-mountain dark:text-slate-300"
@@ -73,7 +85,12 @@ export function AppShowcase({ locale }: { locale: Locale }) {
         </div>
 
         {/* Phone mockup showing generated placeholder UI screenshots */}
-        <div className="flex justify-center gap-4 lg:col-span-6">
+        <div
+          id="app-preview-panel"
+          role="tabpanel"
+          aria-labelledby={view === "user" ? "app-tab-user" : "app-tab-guide"}
+          className="flex justify-center gap-4 lg:col-span-6"
+        >
           <div className="w-[240px] overflow-hidden rounded-2xl border-[5px] border-mountain bg-mountain sm:w-[270px]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img

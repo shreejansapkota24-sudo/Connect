@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { notFound } from "next/navigation";
-import { Inter, Plus_Jakarta_Sans, Noto_Sans_Devanagari } from "next/font/google";
+import { Plus_Jakarta_Sans, Noto_Sans_Devanagari } from "next/font/google";
 import "../globals.css";
 import { isLocale, href, type Locale } from "@/lib/i18n";
 import { siteCtx } from "@/lib/site";
@@ -11,16 +11,16 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { CookieConsent } from "@/components/CookieConsent";
 import { WelcomeIntro } from "@/components/WelcomeIntro";
-import { LiveChat } from "@/components/LiveChat";
-import { AgentChat } from "@/components/AgentChat";
+import { SupportHubLoader } from "@/components/SupportHubLoader";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { LanguagePrompt } from "@/components/LanguagePrompt";
 import { PreferencesProvider } from "@/components/PreferencesProvider";
 import { PwaRegister } from "@/components/PwaRegister";
 import { JsonLd } from "@/components/JsonLd";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
-const plusJakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-display", display: "swap" });
+// Load Plus Jakarta Sans as a variable font (do NOT pass explicit `weight` array in Next.js 15.5)
+const plusJakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+// Always load Devanagari so the "नेपाली" switcher renders cleanly even on English pages
 const notoDeva = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: ["400", "600", "700"], variable: "--font-deva", display: "swap" });
 
 export const viewport: Viewport = {
@@ -68,7 +68,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   ];
 
   const sameAs = (["facebook", "instagram", "tiktok", "youtube"] as const).map((k) => settings[k]).filter(Boolean);
-  const fontVars = locale === "ne" ? `${inter.variable} ${plusJakarta.variable} ${notoDeva.variable}` : `${inter.variable} ${plusJakarta.variable}`;
+  const fontVars = `${plusJakarta.variable} ${notoDeva.variable}`;
 
   return (
     <html lang={locale} className={fontVars} suppressHydrationWarning>
@@ -88,16 +88,9 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <WelcomeIntro locale={locale} siteName={settings.siteName} />
           <main id="main">{children}</main>
           <Footer ctx={ctx} />
-          <LiveChat
+          <SupportHubLoader
             locale={locale}
             siteName={settings.siteName}
-            supportEmail={settings.supportEmail || siteConfig.legal.supportEmail}
-            phone={settings.phone}
-            responseTime={settings.responseTime}
-            whatsapp={settings.whatsapp}
-          />
-          <AgentChat
-            locale={locale}
             supportEmail={settings.supportEmail || settings.contactEmail || siteConfig.legal.supportEmail}
             phone={settings.phone}
             responseTime={settings.responseTime}
@@ -119,6 +112,29 @@ export default async function LocaleLayout({ children, params }: { children: Rea
               ...(settings.phone ? { telephone: settings.phone } : {}),
               address: { "@type": "PostalAddress", addressLocality: "Kathmandu", addressCountry: "NP" },
               sameAs,
+            }}
+          />
+          <JsonLd
+            data={{
+              "@context": "https://schema.org",
+              "@type": ["LocalBusiness", "TravelAgency"],
+              name: settings.siteName,
+              url: base,
+              image: `${base}/connect-logo.png`,
+              areaServed: { "@type": "Country", name: "Nepal" },
+              ...(settings.contactEmail ? { email: settings.contactEmail } : {}),
+              ...(settings.phone ? { telephone: settings.phone } : {}),
+              address: {
+                "@type": "PostalAddress",
+                addressLocality: "Kathmandu",
+                addressRegion: "Bagmati",
+                addressCountry: "NP",
+              },
+              geo: {
+                "@type": "GeoCoordinates",
+                latitude: 27.7172,
+                longitude: 85.324,
+              },
             }}
           />
         </PreferencesProvider>

@@ -5,6 +5,7 @@ import { siteCtx } from "@/lib/site";
 import { simpleMeta } from "@/lib/seo";
 import { loadPublic } from "@/lib/public-data";
 import type { ContentKey } from "@/lib/content-defaults";
+import { GUIDE_SPECIALTIES } from "@/data/guide-specialties";
 import { SectionHead } from "@/components/PageHero";
 import { DownloadButtons } from "@/components/DownloadButtons";
 import { GuidePreregForm } from "@/components/forms";
@@ -107,6 +108,37 @@ export default async function GuidesPage({ params }: P) {
           </ol>
           <div className="mt-10 flex justify-center">
             <DownloadButtons t={t} locale={locale} mode={mode} app="guide" src="guides-steps" align="center" />
+          </div>
+        </div>
+      </section>
+
+      <section className="section border-t border-stone-200 bg-white dark:border-slate-800 dark:bg-[#0B1322]" id="specialties">
+        <div className="wrap">
+          <SectionHead
+            eyebrow={isNe ? "विशेषज्ञता अनुसार खोज्नुहोस्" : "Guide Specialties"}
+            title={isNe ? "यात्रा प्रकार अनुसार स्थानीय गाइड" : "Explore verified guide specialties in Nepal"}
+            sub={
+              isNe
+                ? "हिमाली पदयात्रा, सम्पदा, शहर भ्रमण, जंगल सफारी र पारिवारिक यात्राका लागि अलग गाइड श्रेणी।"
+                : "Discover the exact type of licensed local guide suited to your trip."
+            }
+          />
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {GUIDE_SPECIALTIES.map((sp) => (
+              <Link key={sp.slug} href={href(locale, `/guides/specialties/${sp.slug}`)} className="card group flex flex-col">
+                <IconBubble name={sp.icon} className="group-hover:bg-brand group-hover:text-white" />
+                <h3 className="mt-4 text-lg font-bold group-hover:text-brand-deeper dark:group-hover:text-orange-300">
+                  {pick(locale, sp.titleEn, sp.titleNe)}
+                </h3>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-soft">
+                  {pick(locale, sp.taglineEn, sp.taglineNe)}
+                </p>
+                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-deeper dark:text-orange-300">
+                  {isNe ? "विवरण हेर्नुहोस्" : "Learn more"}
+                  <Icon name="arrow" className="h-4 w-4" />
+                </span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>

@@ -3,8 +3,7 @@
  *  - Privacy Policy: 15 numbered sections aligned with Nepal's Privacy Act, 2075 (2018).
  *  - Terms & Conditions: 17 numbered sections governed by the laws of Nepal.
  *
- * Payment methods referenced strictly: eSewa, Khalti, Mobile Banking, Visa, Mastercard.
- * (IME Pay has merged with Khalti and is not listed separately.)
+ * Supported payment methods are pending final confirmation and will be published inside the app before launch.
  */
 
 export interface LegalSection {
@@ -64,7 +63,7 @@ export const PRIVACY_POLICY: LegalDocument = {
         "Account details: your full name, email address, phone number, profile photograph, preferred language (English or Nepali), and login credentials.",
         "Location data: approximate or precise location only when you grant device permission, used to display relevant regions and assist with trip meeting points.",
         "ID verification documents (guides only): government-issued identification (citizenship certificate or passport), official trekking or city guide licence where applicable, and verification photos submitted through Connect Guide.",
-        "Payment transaction data: payment status, booking amount, currency, timestamp, and payment method reference for transactions made inside the app via eSewa, Khalti, Mobile Banking, Visa, or Mastercard. We do not store raw card numbers, CVV codes, or wallet PINs on Connect servers.",
+        "Payment transaction data: payment status, booking amount, currency, timestamp, and payment provider reference for transactions made inside the app once supported payment methods are confirmed and enabled at launch. We do not collect payments on this website, and we do not store raw card numbers, CVV codes, or wallet PINs on Connect servers.",
         "Device and technical data: device model, operating system version, app version, browser type, IP address, crash logs, and optional website analytics preferences.",
         "Chats and support communications: messages, trip quotes, booking agreements exchanged in the app, and messages you send to our Help & Support assistant, Talk with agent panel, or contact forms.",
       ],
@@ -105,7 +104,7 @@ export const PRIVACY_POLICY: LegalDocument = {
         "Create and maintain Connect User and Connect Guide accounts.",
         "Manually review guide identity documents and licences before allowing guides to publish tours.",
         "Enable in-app messaging, custom price agreements, booking confirmations, and reviews.",
-        "Facilitate in-app payments through our approved partners: eSewa, Khalti, Mobile Banking, Visa, and Mastercard.",
+        "Support confirmed in-app booking and payment records once official payment methods are enabled in the mobile app.",
         "Respond to Help & Support inquiries, Talk with agent messages, safety reports, and bug reports.",
         "Detect fraud, enforce our Terms & Conditions, and notify users about critical app updates or launch announcements you requested.",
       ],
@@ -120,7 +119,7 @@ export const PRIVACY_POLICY: LegalDocument = {
       ],
       bulletsEn: [
         "Between travellers and guides: when you message or book a trip inside Connect, your display name, profile photo, and agreed itinerary details are visible to the other party.",
-        "Payment partners: transactions are processed securely inside the app through eSewa, Khalti, Mobile Banking, Visa, or Mastercard. Those providers process financial credentials under their own privacy policies and security standards.",
+        "Payment partners: once official payment partners are confirmed and integrated into the mobile app, transactions will be processed inside the app by those providers under their own privacy policies and security standards. This website does not process payments.",
         "Infrastructure and support providers: trusted cloud hosting, email delivery, error monitoring, and optional analytics services bound by confidentiality obligations.",
         "Legal authorities: when disclosure is strictly required by a court order, law enforcement request, or valid legal obligation under the laws of Nepal, or to protect someone's urgent safety.",
       ],
@@ -304,7 +303,7 @@ export const TERMS_AND_CONDITIONS: LegalDocument = {
       titleNe: "भुक्तानी र शुल्क",
       paragraphsEn: [
         "Travellers and guides negotiate fair trip prices directly in the app. Any applicable Connect platform service fee is disclosed transparently inside the app before a tour is published or a booking is confirmed.",
-        "Supported in-app payment methods are strictly eSewa, Khalti, Mobile Banking, Visa, and Mastercard. Off-platform payments made outside Connect to bypass app protections are prohibited and are not covered by Connect booking records or support resolution.",
+        "Supported in-app payment methods are being finalised and will be confirmed clearly inside the Connect mobile app before public launch. This website does not accept payments or collect financial credentials.",
       ],
     },
     {
@@ -348,7 +347,7 @@ export const TERMS_AND_CONDITIONS: LegalDocument = {
       titleEn: "Intellectual Property",
       titleNe: "बौद्धिक सम्पत्ति",
       paragraphsEn: [
-        "All Connect logos, app designs, interface elements, written copy, and software code belong to Connect Nepal or its licensors. You may not copy, redistribute, or reuse Connect brand assets for commercial purposes without prior written permission. Payment brand trademarks (eSewa, Khalti, Visa, Mastercard) remain the property of their respective owners.",
+        "All Connect logos, app designs, interface elements, written copy, and software code belong to Connect Nepal or its licensors. You may not copy, redistribute, or reuse Connect brand assets for commercial purposes without prior written permission. Any third-party trademarks displayed remain the property of their respective owners.",
       ],
     },
     {

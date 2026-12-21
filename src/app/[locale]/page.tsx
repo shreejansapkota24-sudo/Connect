@@ -4,7 +4,8 @@ import { siteCtx } from "@/lib/site";
 import { pageMeta } from "@/lib/seo";
 import { getHomeSections } from "@/lib/settings";
 import { loadPublic } from "@/lib/public-data";
-import { renderHomeSection } from "@/components/home";
+import { renderHomeSection, HOME_FAQ_IDS } from "@/components/home";
+import { SUPPORT_FAQS } from "@/data/support-faq";
 import { JsonLd } from "@/components/JsonLd";
 import { pick } from "@/lib/i18n";
 
@@ -21,7 +22,7 @@ export default async function HomePage({ params }: P) {
   const { locale } = await params;
   if (!isLocale(locale)) return null;
   const [ctx, sections, data] = await Promise.all([siteCtx(locale), getHomeSections(), loadPublic()]);
-  const { faqs } = data;
+  const faqItems = HOME_FAQ_IDS.map((id) => SUPPORT_FAQS.find((f) => f.id === id)).filter((f): f is NonNullable<typeof f> => Boolean(f));
 
   return (
     <>
@@ -38,11 +39,11 @@ export default async function HomePage({ params }: P) {
           {
             "@context": "https://schema.org",
             "@type": "FAQPage",
-            mainEntity: faqs
-              .flatMap((c) => c.faqs)
-              .filter((f) => f.featured)
-              .slice(0, 6)
-              .map((f) => ({ "@type": "Question", name: pick(locale, f.questionEn, f.questionNe), acceptedAnswer: { "@type": "Answer", text: pick(locale, f.answerEn, f.answerNe) } })),
+            mainEntity: faqItems.map((f) => ({
+              "@type": "Question",
+              name: pick(locale, f.qEn, f.qNe),
+              acceptedAnswer: { "@type": "Answer", text: pick(locale, f.aEn, f.aNe) },
+            })),
           },
         ]}
       />
