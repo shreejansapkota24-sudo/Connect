@@ -32,6 +32,7 @@ type AiMessage = {
   role: "user" | "assistant";
   text: string;
   time: string;
+  sources?: string[];
 };
 
 type AgentDTO = {
@@ -404,6 +405,12 @@ export function SupportHub({ locale: initialLocale, siteName, supportEmail, phon
         throw new Error(errText || "Assistant unavailable");
       }
 
+      const rawSources = res.headers.get("X-Connect-AI-Sources") || "";
+      const sources = rawSources ? rawSources.split(",").map((s) => s.trim()).filter(Boolean) : [];
+      if (sources.length > 0) {
+        setAiMessages((prev) => prev.map((m) => (m.id === botId ? { ...m, sources } : m)));
+      }
+
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let acc = "";
@@ -730,7 +737,21 @@ export function SupportHub({ locale: initialLocale, siteName, supportEmail, phon
                         )}
                       </p>
                     </div>
-                    <span className="mt-1 px-1 text-[10px] text-ink-mute">{m.time}</span>
+                    <span className="mt-1 flex flex-wrap items-center gap-1.5 px-1 text-[10px] text-ink-mute">
+                      <span>{m.time}</span>
+                      {m.role === "assistant" && m.sources && m.sources.length > 0 && (
+                        <span className="inline-flex flex-wrap gap-1">
+                          {m.sources.slice(0, 3).map((src) => (
+                            <span
+                              key={src}
+                              className="rounded bg-stone-200/70 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-stone-600 dark:bg-slate-800 dark:text-slate-300"
+                            >
+                              {src}
+                            </span>
+                          ))}
+                        </span>
+                      )}
+                    </span>
                   </div>
                 ))}
 

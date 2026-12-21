@@ -1,5 +1,9 @@
 import { NextRequest } from "next/server";
-import { answerConnectQuery, buildConnectSystemPrompt } from "@/lib/connect-ai";
+import { answerConnectFromRag, buildConnectRagSystemPrompt } from "@/lib/connect-ai";
+import { getGeminiChatModel, retrieveKnowledge } from "@/lib/connect-rag";
+import { getOnlineAgentCount } from "@/lib/support-store";
+
+export const dynamic = "force-dynamic";
 
 const BUCKET = new Map<string, { count: number; reset: number }>();
 
@@ -16,12 +20,114 @@ function rateLimited(ip: string): boolean {
 
 type HistoryMsg = { role: string; text: string };
 
-/** Streams text chunks from Anthropic Claude API if ANTHROPIC_API_KEY is configured. */
-async function streamFromClaude(message: string, history: HistoryMsg[], locale: "en" | "ne", apiKey: string): Promise<ReadableStream<Uint8Array>> {
+/**
+ * Streams response chunks from Google Gemini API using the server-side GEMINI_API_KEY
+ * passed via `x-goog-api-key` header (never exposed to browser or URL query strings).
+ */
+async function streamFromGemini(
+  message: string,
+  history: HistoryMsg[],
+  systemPrompt: string,
+  apiKey: string,
+): Promise<ReadableStream<Uint8Array>> {
+  const contents = [
+    ...history.slice(-8).map((m) => ({
+      role: m.role === "user" ? "user" : "model",
+      parts: [{ text: String(m.text || "").slice(0, 1200) }],
+    })),
+    { role: "user", parts: [{ text: message }] },
+  ];
+
+  const primaryModel = getGeminiChatModel();
+  const candidateModels = Array.from(new Set([primaryModel, "gemini-2.5-flash", "gemini-2.0-flash"]));
+
+  let upstream: Response | null = null;
+  let lastStatus = 0;
+
+  for (const model of candidateModels) {
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey,
+          },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents,
+            generationConfig: {
+              temperature: 0.25,
+              maxOutputTokens: 600,
+            },
+          }),
+          signal: AbortSignal.timeout(20000),
+        },
+      );
+      if (res.ok && res.body) {
+        upstream = res;
+        break;
+      }
+      lastStatus = res.status;
+      // Only try fallback model on 404 (deprecated/renamed model ID)
+      if (res.status !== 404) break;
+    } catch {
+      break;
+    }
+  }
+
+  if (!upstream || !upstream.body) {
+    throw new Error(`Gemini API unavailable (${lastStatus || "network"})`);
+  }
+
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder();
+  const reader = upstream.body.getReader();
+
+  return new ReadableStream({
+    async start(controller) {
+      let buffer = "";
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() ?? "";
+          for (const line of lines) {
+            if (!line.startsWith("data:")) continue;
+            const jsonStr = line.slice(5).trim();
+            if (!jsonStr || jsonStr === "[DONE]") continue;
+            try {
+              const evt = JSON.parse(jsonStr) as {
+                candidates?: { content?: { parts?: { text?: string }[] } }[];
+              };
+              const chunk = evt.candidates?.[0]?.content?.parts?.[0]?.text;
+              if (chunk) controller.enqueue(encoder.encode(chunk));
+            } catch {
+              // Ignore partial SSE frame
+            }
+          }
+        }
+      } finally {
+        controller.close();
+      }
+    },
+  });
+}
+
+/** Optional secondary LLM path when only ANTHROPIC_API_KEY is configured. */
+async function streamFromClaude(
+  message: string,
+  history: HistoryMsg[],
+  systemPrompt: string,
+  apiKey: string,
+): Promise<ReadableStream<Uint8Array>> {
   const messages = [
     ...history.slice(-8).map((m) => ({
       role: m.role === "user" ? "user" : "assistant",
-      content: String(m.text || "").slice(0, 1000),
+      content: String(m.text || "").slice(0, 1200),
     })),
     { role: "user", content: message },
   ];
@@ -35,10 +141,10 @@ async function streamFromClaude(message: string, history: HistoryMsg[], locale: 
     },
     body: JSON.stringify({
       model: process.env.ANTHROPIC_MODEL || "claude-3-5-haiku-latest",
-      max_tokens: 450,
-      temperature: 0.3,
+      max_tokens: 600,
+      temperature: 0.25,
       stream: true,
-      system: buildConnectSystemPrompt(locale),
+      system: systemPrompt,
       messages,
     }),
     signal: AbortSignal.timeout(20000),
@@ -72,7 +178,7 @@ async function streamFromClaude(message: string, history: HistoryMsg[], locale: 
                 controller.enqueue(encoder.encode(evt.delta.text));
               }
             } catch {
-              // Ignore malformed partial frame
+              // Ignore partial SSE frame
             }
           }
         }
@@ -83,83 +189,15 @@ async function streamFromClaude(message: string, history: HistoryMsg[], locale: 
   });
 }
 
-/** Streams text chunks from Google Gemini API if GEMINI_API_KEY is configured. */
-async function streamFromGemini(message: string, history: HistoryMsg[], locale: "en" | "ne", apiKey: string): Promise<ReadableStream<Uint8Array>> {
-  const contents = [
-    ...history.slice(-8).map((m) => ({
-      role: m.role === "user" ? "user" : "model",
-      parts: [{ text: String(m.text || "").slice(0, 1000) }],
-    })),
-    { role: "user", parts: [{ text: message }] },
-  ];
-
-  const model = process.env.GEMINI_MODEL || "gemini-2.0-flash";
-  const upstream = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: buildConnectSystemPrompt(locale) }] },
-        contents,
-        generationConfig: { temperature: 0.3, maxOutputTokens: 450 },
-      }),
-      signal: AbortSignal.timeout(20000),
-    },
-  );
-
-  if (!upstream.ok || !upstream.body) {
-    throw new Error(`Gemini API error ${upstream.status}`);
-  }
-
+function streamTextSmoothly(text: string): ReadableStream<Uint8Array> {
+  const words = text.split(" ");
   const encoder = new TextEncoder();
-  const decoder = new TextDecoder();
-  const reader = upstream.body.getReader();
-
-  return new ReadableStream({
-    async start(controller) {
-      let buffer = "";
-      try {
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split("\n");
-          buffer = lines.pop() ?? "";
-          for (const line of lines) {
-            if (!line.startsWith("data:")) continue;
-            const jsonStr = line.slice(5).trim();
-            if (!jsonStr || jsonStr === "[DONE]") continue;
-            try {
-              const evt = JSON.parse(jsonStr) as {
-                candidates?: { content?: { parts?: { text?: string }[] } }[];
-              };
-              const chunk = evt.candidates?.[0]?.content?.parts?.[0]?.text;
-              if (chunk) controller.enqueue(encoder.encode(chunk));
-            } catch {
-              // Ignore partial SSE JSON
-            }
-          }
-        }
-      } finally {
-        controller.close();
-      }
-    },
-  });
-}
-
-/** Streams a grounded local answer smoothly in small word chunks when no external LLM key is configured. */
-function streamFromLocalKnowledge(message: string, locale: "en" | "ne"): ReadableStream<Uint8Array> {
-  const reply = answerConnectQuery(message, locale);
-  const words = reply.answer.split(" ");
-  const encoder = new TextEncoder();
-
   return new ReadableStream({
     async start(controller) {
       for (let i = 0; i < words.length; i += 3) {
         const piece = words.slice(i, i + 3).join(" ") + (i + 3 < words.length ? " " : "");
         controller.enqueue(encoder.encode(piece));
-        await new Promise((r) => setTimeout(r, 22));
+        await new Promise((r) => setTimeout(r, 18));
       }
       controller.close();
     },
@@ -177,7 +215,7 @@ export async function POST(req: NextRequest) {
   let locale: "en" | "ne" = "en";
   try {
     const body = (await req.json()) as { message?: unknown; history?: HistoryMsg[]; locale?: unknown };
-    message = typeof body.message === "string" ? body.message.trim().slice(0, 1000) : "";
+    message = typeof body.message === "string" ? body.message.trim().slice(0, 1200) : "";
     history = Array.isArray(body.history) ? body.history : [];
     locale = body.locale === "ne" ? "ne" : "en";
   } catch {
@@ -188,31 +226,40 @@ export async function POST(req: NextRequest) {
     return new Response("Please type a question before sending.", { status: 400 });
   }
 
-  const claudeKey = process.env.ANTHROPIC_API_KEY?.trim();
-  const geminiKey = process.env.GEMINI_API_KEY?.trim();
-
   try {
-    let stream: ReadableStream<Uint8Array>;
-    let provider = "local";
+    const [rag, onlineAgentCount] = await Promise.all([
+      retrieveKnowledge(message, 6),
+      getOnlineAgentCount(),
+    ]);
 
-    if (claudeKey) {
+    const liveContext = { onlineAgentCount, storageMode: rag.storageMode };
+    const systemPrompt = buildConnectRagSystemPrompt(rag.chunks, locale, liveContext);
+    const sources = Array.from(new Set(rag.chunks.map((c) => c.docId))).join(",");
+
+    const geminiKey = process.env.GEMINI_API_KEY?.trim();
+    const claudeKey = process.env.ANTHROPIC_API_KEY?.trim();
+
+    let stream: ReadableStream<Uint8Array>;
+    let provider = "local-rag";
+
+    if (geminiKey) {
       try {
-        stream = await streamFromClaude(message, history, locale, claudeKey);
-        provider = "claude";
+        stream = await streamFromGemini(message, history, systemPrompt, geminiKey);
+        provider = "gemini-rag";
       } catch {
-        stream = streamFromLocalKnowledge(message, locale);
-        provider = "local-fallback";
+        stream = streamTextSmoothly(answerConnectFromRag(message, rag.chunks, locale, liveContext));
+        provider = "local-rag-fallback";
       }
-    } else if (geminiKey) {
+    } else if (claudeKey) {
       try {
-        stream = await streamFromGemini(message, history, locale, geminiKey);
-        provider = "gemini";
+        stream = await streamFromClaude(message, history, systemPrompt, claudeKey);
+        provider = "claude-rag";
       } catch {
-        stream = streamFromLocalKnowledge(message, locale);
-        provider = "local-fallback";
+        stream = streamTextSmoothly(answerConnectFromRag(message, rag.chunks, locale, liveContext));
+        provider = "local-rag-fallback";
       }
     } else {
-      stream = streamFromLocalKnowledge(message, locale);
+      stream = streamTextSmoothly(answerConnectFromRag(message, rag.chunks, locale, liveContext));
     }
 
     return new Response(stream, {
@@ -221,9 +268,11 @@ export async function POST(req: NextRequest) {
         "Content-Type": "text/plain; charset=utf-8",
         "Cache-Control": "no-store",
         "X-Connect-AI-Provider": provider,
+        "X-Connect-AI-Sources": sources,
+        "X-Connect-AI-Vectors": rag.usedVectors ? "true" : "false",
       },
     });
   } catch {
-    return new Response("Our assistant is temporarily unavailable. Please try again or click Talk with agent.", { status: 500 });
+    return new Response("Connect AI is temporarily unavailable. Please try again or use Talk with Human Agent.", { status: 500 });
   }
 }

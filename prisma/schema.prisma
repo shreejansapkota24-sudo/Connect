@@ -301,3 +301,63 @@ model SupportMessage {
 
   @@index([conversationId, createdAt])
 }
+
+// ───────────────────────── Connect AI RAG Knowledge Base ─────────────────────────
+
+enum KnowledgeDocStatus {
+  DRAFT
+  ACTIVE
+  RETIRED
+}
+
+model KnowledgeDocument {
+  id            String                     @id @default(cuid())
+  docId         String                     @unique // e.g. "CONNECT-KB-001"
+  title         String
+  version       String                     @default("1.0")
+  status        KnowledgeDocStatus         @default(ACTIVE)
+  effectiveDate DateTime                   @default(now())
+  category      String                     @default("Platform")
+  content       String
+  updatedBy     String                     @default("system")
+  createdAt     DateTime                   @default(now())
+  updatedAt     DateTime                   @updatedAt
+  chunks        KnowledgeChunk[]
+  revisions     KnowledgeDocumentVersion[]
+
+  @@index([status, docId])
+}
+
+model KnowledgeDocumentVersion {
+  id            String             @id @default(cuid())
+  documentId    String
+  docId         String
+  version       String
+  title         String
+  status        KnowledgeDocStatus
+  effectiveDate DateTime
+  content       String
+  changeNote    String             @default("")
+  editedBy      String             @default("system")
+  createdAt     DateTime           @default(now())
+  document      KnowledgeDocument  @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId, createdAt])
+}
+
+model KnowledgeChunk {
+  id             String            @id @default(cuid())
+  documentId     String
+  docId          String
+  docTitle       String
+  version        String
+  heading        String
+  chunkIndex     Int
+  content        String
+  embeddingJson  String            @default("") // JSON number[] from gemini-embedding-001
+  embeddingModel String            @default("")
+  updatedAt      DateTime          @updatedAt
+  document       KnowledgeDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([docId, chunkIndex])
+}

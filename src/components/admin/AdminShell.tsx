@@ -12,6 +12,7 @@ const NAV: NavItem[] = [
   { href: "/admin/builds", label: "Builds & distribution", module: "builds", group: "Apps & Releases" },
   { href: "/admin/manage/apps", label: "Apps & store URLs", module: "builds", group: "Apps & Releases" },
   { href: "/admin/content", label: "Page copy (EN / NE)", module: "content", group: "Content" },
+  { href: "/admin/knowledge", label: "AI Knowledge (RAG)", module: "knowledge", group: "Content" },
   { href: "/admin/home", label: "Home sections", module: "home", group: "Content" },
   { href: "/admin/manage/destinations", label: "Destinations", module: "entities", group: "Content" },
   { href: "/admin/manage/sponsors", label: "Sponsors & ads", module: "entities", group: "Content" },
