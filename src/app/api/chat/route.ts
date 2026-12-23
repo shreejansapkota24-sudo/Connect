@@ -4,6 +4,7 @@ import { getGeminiChatModel, retrieveKnowledge } from "@/lib/connect-rag";
 import { getOnlineAgentCount } from "@/lib/support-store";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 const BUCKET = new Map<string, { count: number; reset: number }>();
 
@@ -20,8 +21,43 @@ function rateLimited(ip: string): boolean {
 
 type HistoryMsg = { role: string; text: string };
 
+function cleanKey(raw: string | undefined): string {
+  return (raw || "").trim().replace(/^["']|["']$/g, "");
+}
+
 /**
- * Streams response chunks from Google Gemini API using the server-side GEMINI_API_KEY
+ * Gemini requires `contents` to:
+ *  - Start with role "user" (never "model" / synthetic welcome greeting)
+ *  - Strictly alternate "user" and "model"
+ */
+function buildGeminiContents(history: HistoryMsg[], message: string) {
+  const turns: { role: "user" | "model"; text: string }[] = [];
+
+  for (const m of history.slice(-10)) {
+    const text = String(m.text || "").trim().slice(0, 1200);
+    if (!text) continue;
+    const role: "user" | "model" = m.role === "user" ? "user" : "model";
+    if (turns.length === 0 && role === "model") continue; // drop leading assistant welcome message
+    const last = turns[turns.length - 1];
+    if (last && last.role === role) {
+      last.text = `${last.text}\n${text}`;
+    } else {
+      turns.push({ role, text });
+    }
+  }
+
+  const last = turns[turns.length - 1];
+  if (last && last.role === "user") {
+    last.text = `${last.text}\n${message}`;
+  } else {
+    turns.push({ role: "user", text: message });
+  }
+
+  return turns.map((t) => ({ role: t.role, parts: [{ text: t.text }] }));
+}
+
+/**
+ * Streams response chunks from Google Gemini API using server-side GEMINI_API_KEY
  * passed via `x-goog-api-key` header (never exposed to browser or URL query strings).
  */
 async function streamFromGemini(
@@ -29,20 +65,16 @@ async function streamFromGemini(
   history: HistoryMsg[],
   systemPrompt: string,
   apiKey: string,
-): Promise<ReadableStream<Uint8Array>> {
-  const contents = [
-    ...history.slice(-8).map((m) => ({
-      role: m.role === "user" ? "user" : "model",
-      parts: [{ text: String(m.text || "").slice(0, 1200) }],
-    })),
-    { role: "user", parts: [{ text: message }] },
-  ];
-
+): Promise<{ stream: ReadableStream<Uint8Array>; model: string }> {
+  const contents = buildGeminiContents(history, message);
   const primaryModel = getGeminiChatModel();
-  const candidateModels = Array.from(new Set([primaryModel, "gemini-2.5-flash", "gemini-2.0-flash"]));
+  const candidateModels = Array.from(
+    new Set([primaryModel, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-1.5-flash"]),
+  );
 
   let upstream: Response | null = null;
-  let lastStatus = 0;
+  let usedModel = primaryModel;
+  let lastDetail = "network";
 
   for (const model of candidateModels) {
     try {
@@ -59,33 +91,41 @@ async function streamFromGemini(
             contents,
             generationConfig: {
               temperature: 0.25,
-              maxOutputTokens: 600,
+              maxOutputTokens: 1024,
             },
           }),
-          signal: AbortSignal.timeout(20000),
+          signal: AbortSignal.timeout(22000),
         },
       );
       if (res.ok && res.body) {
         upstream = res;
+        usedModel = model;
         break;
       }
-      lastStatus = res.status;
-      // Only try fallback model on 404 (deprecated/renamed model ID)
-      if (res.status !== 404) break;
-    } catch {
-      break;
+      // Capture sanitized error code only (never exposes API key)
+      let errCode = "";
+      try {
+        const errJson = (await res.json()) as { error?: { status?: string } };
+        errCode = errJson.error?.status || "";
+      } catch {
+        // Ignore parse failure
+      }
+      lastDetail = `${model}:${res.status}${errCode ? `:${errCode}` : ""}`;
+      if (res.status !== 404 && res.status !== 429) break;
+    } catch (err) {
+      lastDetail = `${model}:${(err as Error)?.name || "fetch_error"}`;
     }
   }
 
   if (!upstream || !upstream.body) {
-    throw new Error(`Gemini API unavailable (${lastStatus || "network"})`);
+    throw new Error(lastDetail);
   }
 
   const encoder = new TextEncoder();
   const decoder = new TextDecoder();
   const reader = upstream.body.getReader();
 
-  return new ReadableStream({
+  const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       let buffer = "";
       try {
@@ -101,10 +141,15 @@ async function streamFromGemini(
             if (!jsonStr || jsonStr === "[DONE]") continue;
             try {
               const evt = JSON.parse(jsonStr) as {
-                candidates?: { content?: { parts?: { text?: string }[] } }[];
+                candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
               };
-              const chunk = evt.candidates?.[0]?.content?.parts?.[0]?.text;
-              if (chunk) controller.enqueue(encoder.encode(chunk));
+              const parts = evt.candidates?.[0]?.content?.parts || [];
+              for (const part of parts) {
+                // Skip internal Gemini 2.5 thinking traces so only user-facing answer streams
+                if (part && !part.thought && typeof part.text === "string" && part.text.length > 0) {
+                  controller.enqueue(encoder.encode(part.text));
+                }
+              }
             } catch {
               // Ignore partial SSE frame
             }
@@ -115,6 +160,8 @@ async function streamFromGemini(
       }
     },
   });
+
+  return { stream, model: usedModel };
 }
 
 /** Optional secondary LLM path when only ANTHROPIC_API_KEY is configured. */
@@ -125,10 +172,13 @@ async function streamFromClaude(
   apiKey: string,
 ): Promise<ReadableStream<Uint8Array>> {
   const messages = [
-    ...history.slice(-8).map((m) => ({
-      role: m.role === "user" ? "user" : "assistant",
-      content: String(m.text || "").slice(0, 1200),
-    })),
+    ...history
+      .slice(-8)
+      .filter((m) => String(m.text || "").trim().length > 0)
+      .map((m) => ({
+        role: m.role === "user" ? "user" : "assistant",
+        content: String(m.text || "").slice(0, 1200),
+      })),
     { role: "user", content: message },
   ];
 
@@ -141,17 +191,17 @@ async function streamFromClaude(
     },
     body: JSON.stringify({
       model: process.env.ANTHROPIC_MODEL || "claude-3-5-haiku-latest",
-      max_tokens: 600,
+      max_tokens: 800,
       temperature: 0.25,
       stream: true,
       system: systemPrompt,
       messages,
     }),
-    signal: AbortSignal.timeout(20000),
+    signal: AbortSignal.timeout(22000),
   });
 
   if (!upstream.ok || !upstream.body) {
-    throw new Error(`Claude API error ${upstream.status}`);
+    throw new Error(`claude:${upstream.status}`);
   }
 
   const encoder = new TextEncoder();
@@ -197,7 +247,7 @@ function streamTextSmoothly(text: string): ReadableStream<Uint8Array> {
       for (let i = 0; i < words.length; i += 3) {
         const piece = words.slice(i, i + 3).join(" ") + (i + 3 < words.length ? " " : "");
         controller.enqueue(encoder.encode(piece));
-        await new Promise((r) => setTimeout(r, 18));
+        await new Promise((r) => setTimeout(r, 16));
       }
       controller.close();
     },
@@ -236,27 +286,33 @@ export async function POST(req: NextRequest) {
     const systemPrompt = buildConnectRagSystemPrompt(rag.chunks, locale, liveContext);
     const sources = Array.from(new Set(rag.chunks.map((c) => c.docId))).join(",");
 
-    const geminiKey = process.env.GEMINI_API_KEY?.trim();
-    const claudeKey = process.env.ANTHROPIC_API_KEY?.trim();
+    const geminiKey = cleanKey(process.env.GEMINI_API_KEY);
+    const claudeKey = cleanKey(process.env.ANTHROPIC_API_KEY);
 
     let stream: ReadableStream<Uint8Array>;
     let provider = "local-rag";
+    let detail = "no_key";
 
     if (geminiKey) {
       try {
-        stream = await streamFromGemini(message, history, systemPrompt, geminiKey);
+        const result = await streamFromGemini(message, history, systemPrompt, geminiKey);
+        stream = result.stream;
         provider = "gemini-rag";
-      } catch {
+        detail = `model=${result.model}`;
+      } catch (err) {
         stream = streamTextSmoothly(answerConnectFromRag(message, rag.chunks, locale, liveContext));
         provider = "local-rag-fallback";
+        detail = (err as Error)?.message?.slice(0, 120) || "gemini_error";
       }
     } else if (claudeKey) {
       try {
         stream = await streamFromClaude(message, history, systemPrompt, claudeKey);
         provider = "claude-rag";
-      } catch {
+        detail = `model=${process.env.ANTHROPIC_MODEL || "claude-3-5-haiku-latest"}`;
+      } catch (err) {
         stream = streamTextSmoothly(answerConnectFromRag(message, rag.chunks, locale, liveContext));
         provider = "local-rag-fallback";
+        detail = (err as Error)?.message?.slice(0, 120) || "claude_error";
       }
     } else {
       stream = streamTextSmoothly(answerConnectFromRag(message, rag.chunks, locale, liveContext));
@@ -268,6 +324,7 @@ export async function POST(req: NextRequest) {
         "Content-Type": "text/plain; charset=utf-8",
         "Cache-Control": "no-store",
         "X-Connect-AI-Provider": provider,
+        "X-Connect-AI-Detail": detail,
         "X-Connect-AI-Sources": sources,
         "X-Connect-AI-Vectors": rag.usedVectors ? "true" : "false",
       },

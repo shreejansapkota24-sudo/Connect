@@ -1,5 +1,6 @@
 import type { AppData, BuildData } from "./data";
 import type { Settings } from "./settings";
+import { siteConfig } from "@/config/site";
 
 export type Platform = "android" | "ios";
 export type Mode = "TEST" | "LIVE";
@@ -23,13 +24,16 @@ export function resolveTarget(app: AppData, platform: Platform, mode: Mode): Tar
   }
   if (platform === "android") {
     const b = app.latestAndroid;
-    if (!b) return null;
-    if (b.hasFile) return { url: `/dl/${b.id}`, kind: "file" };
-    return b.externalUrl ? { url: b.externalUrl, kind: "external" } : null;
+    if (b?.hasFile) return { url: `/dl/${b.id}`, kind: "file" };
+    if (b?.externalUrl) return { url: b.externalUrl, kind: "external" };
+    const cfgUrl = siteConfig.apps[app.slug === "guide" ? "guide" : "user"].apkUrl;
+    return cfgUrl ? { url: cfgUrl, kind: "external" } : null;
   }
   if (app.testflightUrl) return { url: app.testflightUrl, kind: "testflight" };
   const b = app.latestIos;
-  return b?.externalUrl ? { url: b.externalUrl, kind: "testflight" } : null;
+  if (b?.externalUrl) return { url: b.externalUrl, kind: "testflight" };
+  const cfgIos = siteConfig.apps[app.slug === "guide" ? "guide" : "user"].testflightUrl;
+  return cfgIos ? { url: cfgIos, kind: "testflight" } : null;
 }
 
 export function latestBuild(app: AppData, platform: Platform): BuildData | null {

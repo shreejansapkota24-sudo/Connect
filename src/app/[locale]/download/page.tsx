@@ -52,7 +52,12 @@ export default async function DownloadPage({ params }: P) {
               const name = pick(locale, a.nameEn, a.nameNe);
               const latest = a.latestAndroid ?? a.latestIos;
               const sha = a.latestAndroid?.sha256 || cfg.sha256;
-              const versionText = latest ? `${latest.version} (build ${latest.buildNumber})` : `${cfg.version} (${isNe ? "तयारी हुँदैछ" : "coming soon"})`;
+              const hasLiveApk = Boolean(a.latestAndroid?.hasFile || a.latestAndroid?.externalUrl || cfg.apkUrl);
+              const versionText = latest
+                ? `${latest.version} (build ${latest.buildNumber})`
+                : hasLiveApk
+                  ? `${cfg.version} (${isNe ? "बेटा APK उपलब्ध" : "Beta APK live"})`
+                  : `${cfg.version} (${isNe ? "तयारी हुँदैछ" : "coming soon"})`;
               const sizeText = a.latestAndroid?.sizeBytes ? formatBytes(a.latestAndroid.sizeBytes) : cfg.size;
               const updatedText = latest ? formatDate(locale, latest.releasedAt) : cfg.updatedAt;
 

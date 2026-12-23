@@ -11,6 +11,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { CookieConsent } from "@/components/CookieConsent";
 import { WelcomeIntro } from "@/components/WelcomeIntro";
+import { BetaApkPopup } from "@/components/BetaApkPopup";
 import { SupportHubLoader } from "@/components/SupportHubLoader";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { LanguagePrompt } from "@/components/LanguagePrompt";
@@ -86,6 +87,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <LanguagePrompt locale={locale} />
           <Header locale={locale} logoUrl={settings.logoUrl} siteName={settings.siteName} nav={nav} ctaLabel={t("common.nav.cta")} ctaHref={h("/download")} menuLabel={t("common.nav.menu")} />
           <WelcomeIntro locale={locale} siteName={settings.siteName} />
+          <BetaApkPopup locale={locale} />
           <main id="main">{children}</main>
           <Footer ctx={ctx} />
           <SupportHubLoader

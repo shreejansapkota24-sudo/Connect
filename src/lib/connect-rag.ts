@@ -85,9 +85,13 @@ export function getGeminiEmbeddingModel(): string {
   return (process.env.GEMINI_EMBEDDING_MODEL || "gemini-embedding-001").trim();
 }
 
+function getGeminiApiKey(): string {
+  return (process.env.GEMINI_API_KEY || "").trim().replace(/^["']|["']$/g, "");
+}
+
 export function getRagConfigStatus(storageMode: "postgres" | "memory-fallback" = hasDb ? "postgres" : "memory-fallback"): RagConfigStatus {
   return {
-    geminiConfigured: Boolean(process.env.GEMINI_API_KEY?.trim()),
+    geminiConfigured: Boolean(getGeminiApiKey()),
     chatModel: getGeminiChatModel(),
     embeddingModel: getGeminiEmbeddingModel(),
     anthropicConfigured: Boolean(process.env.ANTHROPIC_API_KEY?.trim()),
@@ -177,7 +181,7 @@ export async function embedTextWithGemini(
   taskType: "RETRIEVAL_DOCUMENT" | "RETRIEVAL_QUERY" = "RETRIEVAL_DOCUMENT",
   title?: string,
 ): Promise<{ values: number[]; model: string } | null> {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  const apiKey = getGeminiApiKey();
   if (!apiKey) return null;
 
   const model = getGeminiEmbeddingModel();
@@ -410,7 +414,6 @@ export async function retrieveKnowledge(
   topK = 6,
 ): Promise<{ chunks: RetrievedChunk[]; usedVectors: boolean; totalActiveDocs: number; storageMode: "postgres" | "memory-fallback" }> {
   const qTokens = tokenizeExpanded(query);
-  const queryEmbedding = await embedTextWithGemini(query, "RETRIEVAL_QUERY");
 
   let activeChunks: {
     docId: string;
@@ -455,6 +458,10 @@ export async function retrieveKnowledge(
     activeChunks = mem.chunks.filter((c) => activeIds.has(c.docId));
     storageMode = "memory-fallback";
   }
+
+  // Only call Gemini embed API if stored chunks actually have embeddings (saves latency and quota)
+  const hasStoredVectors = activeChunks.some((c) => Boolean(c.embeddingJson));
+  const queryEmbedding = hasStoredVectors ? await embedTextWithGemini(query, "RETRIEVAL_QUERY") : null;
 
   let usedVectors = false;
   const scored: RetrievedChunk[] = activeChunks.map((ch) => {

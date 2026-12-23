@@ -28,7 +28,7 @@ export const CONTENT = {
   "common.ios": ["Download for iOS", "iOS का लागि डाउनलोड"],
   "common.recommended": ["Recommended for your device", "तपाईंको फोनका लागि उपयुक्त"],
   "common.scan": ["Scan to get Connect on your phone", "फोनमा एप राख्न स्क्यान गर्नुहोस्"],
-  "common.betaNote": ["Launching soon for Android and iOS", "Android र iOS का लागि छिट्टै आउँदैछ"],
+  "common.betaNote": ["Android beta testing APK is live now (iOS coming soon)", "Android बेटा परीक्षण APK उपलब्ध छ (iOS छिट्टै आउँदैछ)"],
   "common.learnMore": ["Learn more", "थप जान्नुहोस्"],
   "common.seeAll": ["View all", "सबै हेर्नुहोस्"],
   "common.readMore": ["Read more", "थप पढ्नुहोस्"],
@@ -202,7 +202,7 @@ export const CONTENT = {
   // ───────────────────────── download ─────────────────────────
   "download.title": ["Get the Connect apps", "Connect एप डाउनलोड गर्नुहोस्"],
   "download.sub": ["Two focused apps, one for travellers and one for local guides.", "दुईवटा सहज एप, एउटा यात्रुका लागि र अर्को स्थानीय गाइडका लागि।"],
-  "download.test.banner": ["Our apps are preparing for launch. Leave your email below and we'll send your download link first.", "हाम्रो एप छिट्टै आउँदैछ। तल इमेल छोड्नुहोस्, डाउनलोड खुल्नेबित्तिकै हामी तपाईंलाई पठाउनेछौं।"],
+  "download.test.banner": ["Our Android beta testing APKs are ready to download now. Install Connect User or Connect Guide below and share your feedback.", "हाम्रो Android बेटा परीक्षण APK डाउनलोड गर्न तयार छ। तल Connect User वा Connect Guide इन्स्टल गरी परीक्षण गर्नुहोस्।"],
   "download.version": ["Version", "संस्करण"],
   "download.size": ["Size", "आकार"],
   "download.updated": ["Last updated", "अन्तिम अपडेट"],

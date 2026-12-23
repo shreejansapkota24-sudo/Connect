@@ -389,7 +389,10 @@ export function SupportHub({ locale: initialLocale, siteName, supportEmail, phon
     const botId = `a-${Date.now() + 1}`;
     const placeholder: AiMessage = { id: botId, role: "assistant", text: "", time: nowClock() };
 
-    const historyPayload = aiMessages.slice(-8).map((m) => ({ role: m.role, text: m.text }));
+    const historyPayload = aiMessages
+      .filter((m) => m.id !== "welcome" && m.text.trim().length > 0)
+      .slice(-8)
+      .map((m) => ({ role: m.role, text: m.text }));
     setAiMessages((prev) => [...prev, userMsg, placeholder]);
     setAiStreaming(true);
 

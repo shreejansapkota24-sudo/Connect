@@ -81,8 +81,8 @@ function Hero({ ctx }: { ctx: Ctx }) {
             />
             <p className="mt-3 text-sm font-medium text-ink-mute">
               {isNe
-                ? "AI यात्रा योजनाकार र गन्तव्य गाइड अहिले प्रयोग गर्नुहोस्। Android र iOS एपको लन्च सूचीमा जोडिनुहोस्।"
-                : "Try our AI Trip Planner and destination guides today. Join the launch list for early mobile app access."}
+                ? "Connect User र Connect Guide को Android परीक्षण APK अहिले डाउनलोड गर्न उपलब्ध छ। iOS छिट्टै आउँदैछ।"
+                : "Android beta testing APKs for Connect User and Connect Guide are live now. iOS coming soon."}
             </p>
           </div>
 
