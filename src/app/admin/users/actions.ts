@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
-import { requireUser, logActivity, validatePassword } from "@/lib/auth";
+import { requireUser, logActivity, validatePassword, invalidateAdminUserCache } from "@/lib/auth";
 import type { Role } from "@prisma/client";
 
 const ROLES: Role[] = ["ADMIN", "EDITOR", "RELEASE_MANAGER"];
@@ -28,6 +28,7 @@ export async function createUserAction(fd: FormData) {
   } catch {
     redirect("/admin/users?err=" + encodeURIComponent("A user with that email already exists."));
   }
+  invalidateAdminUserCache();
   revalidatePath("/admin/users");
   redirect("/admin/users?saved=1");
 }
@@ -57,6 +58,7 @@ export async function updateUserAction(fd: FormData) {
     await logActivity(actor, "reset_password", "user", target.email);
   }
 
+  invalidateAdminUserCache(id);
   revalidatePath("/admin/users");
   redirect("/admin/users?saved=1");
 }

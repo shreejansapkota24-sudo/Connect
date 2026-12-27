@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { entityByKey } from "@/lib/admin-entities";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { SubmitButton } from "@/components/admin/SubmitButton";
 import { deleteEntityAction } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -18,16 +19,17 @@ export default async function EntityListPage({ params, searchParams }: { params:
 
   const user = await requireUser(def.module);
   const d = (prisma as unknown as Record<string, Delegate>)[def.model];
-  const rows = await d.findMany({ orderBy: def.orderBy });
+  const relFields = def.fields.filter((f) => f.type === "relation" && f.relation);
+  const [rows, ...relResults] = await Promise.all([
+    d.findMany({ orderBy: def.orderBy }),
+    ...relFields.map((f) => (prisma as unknown as Record<string, Delegate>)[f.relation!.model].findMany()),
+  ]);
 
-  // Resolve relation labels for list display (e.g. FAQ category name)
   const relMaps: Record<string, Map<string, string>> = {};
-  for (const f of def.fields) {
-    if (f.type === "relation" && f.relation) {
-      const relRows = await (prisma as unknown as Record<string, Delegate>)[f.relation.model].findMany();
-      relMaps[f.name] = new Map(relRows.map((r) => [String(r.id), String(r[f.relation!.label] ?? r.id)]));
-    }
-  }
+  relFields.forEach((f, idx) => {
+    const relRows = relResults[idx] || [];
+    relMaps[f.name] = new Map(relRows.map((r) => [String(r.id), String(r[f.relation!.label] ?? r.id)]));
+  });
 
   return (
     <AdminShell
@@ -105,7 +107,9 @@ export default async function EntityListPage({ params, searchParams }: { params:
                             <form action={deleteEntityAction}>
                               <input type="hidden" name="_entity" value={def.key} />
                               <input type="hidden" name="_id" value={pkVal} />
-                              <button className="rounded-lg border border-red-200 px-3 py-1 text-xs font-semibold text-red-600 hover:bg-red-50">Delete</button>
+                              <SubmitButton pendingLabel="..." className="rounded-lg border border-red-200 px-3 py-1 text-xs font-semibold text-red-600 hover:bg-red-50">
+                                Delete
+                              </SubmitButton>
                             </form>
                           )}
                         </div>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { SubmitButton } from "@/components/admin/SubmitButton";
 import { leadAction } from "./actions";
 import type { LeadType } from "@prisma/client";
 
@@ -121,15 +122,17 @@ export default async function AdminLeadsPage({ searchParams }: { searchParams: P
                     <input type="hidden" name="id" value={l.id} />
                     <input type="hidden" name="op" value="toggle" />
                     <input type="hidden" name="back" value={backUrl} />
-                    <button className={`rounded-lg px-3 py-1 text-xs font-bold ${l.handled ? "border border-slate-200 text-slate-600" : "bg-emerald-600 text-white"}`}>
+                    <SubmitButton pendingLabel="..." className={`rounded-lg px-3 py-1 text-xs font-bold ${l.handled ? "border border-slate-200 text-slate-600" : "bg-emerald-600 text-white"}`}>
                       {l.handled ? "Reopen" : "Mark handled"}
-                    </button>
+                    </SubmitButton>
                   </form>
                   <form action={leadAction}>
                     <input type="hidden" name="id" value={l.id} />
                     <input type="hidden" name="op" value="delete" />
                     <input type="hidden" name="back" value={backUrl} />
-                    <button className="rounded-lg border border-red-200 px-3 py-1 text-xs font-semibold text-red-600 hover:bg-red-50">Delete</button>
+                    <SubmitButton pendingLabel="..." className="rounded-lg border border-red-200 px-3 py-1 text-xs font-semibold text-red-600 hover:bg-red-50">
+                      Delete
+                    </SubmitButton>
                   </form>
                 </div>
               </div>

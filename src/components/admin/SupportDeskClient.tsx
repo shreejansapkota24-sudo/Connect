@@ -1,7 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, MessageSquare, Power, Send, Star, XCircle } from "lucide-react";
+import { ArrowLeft, Check, Loader2, MessageSquare, Power, RefreshCw, Send, Star, XCircle } from "lucide-react";
+
+type Msg = {
+  id: string;
+  senderType: "VISITOR" | "AGENT" | "SYSTEM";
+  senderName: string;
+  body: string;
+  createdAt: string;
+  pending?: boolean;
+};
 
 type ConvSummary = {
   id: string;
@@ -16,13 +25,7 @@ type ConvSummary = {
   visitorTyping: boolean;
   createdAt: string;
   updatedAt: string;
-  messages: {
-    id: string;
-    senderType: "VISITOR" | "AGENT" | "SYSTEM";
-    senderName: string;
-    body: string;
-    createdAt: string;
-  }[];
+  messages: Msg[];
 };
 
 function fmtTime(iso: string) {
@@ -40,17 +43,32 @@ export function SupportDeskClient({ agentName }: { agentName: string }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
-  const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const inFlightRef = useRef(false);
+  const hasLiveActivityRef = useRef(false);
+  const lastTypingSentRef = useRef(0);
+  const stopTypingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const loadQueue = useCallback(async () => {
+  const loadQueue = useCallback(async (manual = false) => {
+    if (inFlightRef.current) return;
+    if (!manual && typeof document !== "undefined" && document.hidden) return;
+    inFlightRef.current = true;
+    if (manual) setRefreshing(true);
     try {
       const res = await fetch("/api/admin/support/queue", { cache: "no-store" });
       if (!res.ok) return;
       const json = (await res.json()) as { conversations: ConvSummary[] };
-      setConversations(json.conversations || []);
+      const list = json.conversations || [];
+      hasLiveActivityRef.current = list.some((c) => c.status === "QUEUED" || c.status === "ACTIVE");
+      setConversations(list);
     } catch {
       // Transient polling error
+    } finally {
+      inFlightRef.current = false;
+      if (manual) setRefreshing(false);
     }
   }, []);
 
@@ -69,21 +87,44 @@ export function SupportDeskClient({ agentName }: { agentName: string }) {
     })();
   }, [loadQueue]);
 
-  // Real-time queue polling every 2s + heartbeat if online
+  // Adaptive, visibility-aware polling (4s when active/queued, 12s when idle, paused when tab hidden)
   useEffect(() => {
-    const qTimer = setInterval(() => void loadQueue(), 2000);
-    return () => clearInterval(qTimer);
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let cancelled = false;
+
+    const schedule = () => {
+      if (cancelled) return;
+      const delay = hasLiveActivityRef.current ? 4000 : 12000;
+      timer = setTimeout(async () => {
+        await loadQueue();
+        schedule();
+      }, delay);
+    };
+
+    const onVisibility = () => {
+      if (!document.hidden) void loadQueue();
+    };
+
+    schedule();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [loadQueue]);
 
+  // Heartbeat every 2 minutes when online (paused when tab is hidden)
   useEffect(() => {
     if (!isOnline) return;
     const hb = setInterval(() => {
+      if (document.hidden) return;
       void fetch("/api/admin/support/status", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ isOnline: true }),
       });
-    }, 60_000);
+    }, 120_000);
     return () => clearInterval(hb);
   }, [isOnline]);
 
@@ -97,52 +138,112 @@ export function SupportDeskClient({ agentName }: { agentName: string }) {
 
   async function toggleOnline() {
     const next = !isOnline;
-    setIsOnline(next);
-    await fetch("/api/admin/support/status", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ isOnline: next }),
-    });
+    setIsOnline(next); // optimistic flip
+    try {
+      const res = await fetch("/api/admin/support/status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isOnline: next }),
+      });
+      if (!res.ok) setIsOnline(!next);
+    } catch {
+      setIsOnline(!next);
+    }
   }
 
   async function acceptChat(id: string) {
-    const res = await fetch(`/api/admin/support/conversations/${id}/accept`, { method: "POST" });
-    if (res.ok) {
-      setIsOnline(true);
-      setSelectedId(id);
-      await loadQueue();
+    setBusyId(id);
+    try {
+      const res = await fetch(`/api/admin/support/conversations/${id}/accept`, { method: "POST" });
+      if (res.ok) {
+        setIsOnline(true);
+        setSelectedId(id);
+        await loadQueue(true);
+      }
+    } finally {
+      setBusyId(null);
     }
   }
 
   async function sendReply(e: React.FormEvent) {
     e.preventDefault();
-    if (!selected || !draft.trim() || sending) return;
+    const text = draft.trim();
+    if (!selected || !text || sending) return;
+
+    const tempId = `tmp-${Date.now()}`;
+    const targetId = selected.id;
+    setDraft("");
     setSending(true);
+    lastTypingSentRef.current = 0;
+
+    // Optimistic append for instant feel
+    setConversations((prev) =>
+      prev.map((c) =>
+        c.id === targetId
+          ? {
+              ...c,
+              messages: [
+                ...c.messages,
+                {
+                  id: tempId,
+                  senderType: "AGENT",
+                  senderName: agentName,
+                  body: text,
+                  createdAt: new Date().toISOString(),
+                  pending: true,
+                },
+              ],
+            }
+          : c,
+      ),
+    );
+
     try {
-      const res = await fetch(`/api/admin/support/conversations/${selected.id}/messages`, {
+      const res = await fetch(`/api/admin/support/conversations/${targetId}/messages`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ body: draft.trim() }),
+        body: JSON.stringify({ body: text }),
       });
       if (res.ok) {
-        setDraft("");
-        await loadQueue();
+        const json = (await res.json()) as { message: Msg };
+        setConversations((prev) =>
+          prev.map((c) =>
+            c.id === targetId
+              ? { ...c, messages: c.messages.map((m) => (m.id === tempId ? json.message : m)) }
+              : c,
+          ),
+        );
+      } else {
+        setConversations((prev) =>
+          prev.map((c) =>
+            c.id === targetId ? { ...c, messages: c.messages.filter((m) => m.id !== tempId) } : c,
+          ),
+        );
+        setDraft(text);
       }
     } finally {
       setSending(false);
     }
   }
 
+  // Throttled typing indicator: sends at most once every 2.5 seconds (never per keystroke)
   function handleTyping(val: string) {
     setDraft(val);
     if (!selected || selected.status !== "ACTIVE") return;
-    void fetch(`/api/admin/support/conversations/${selected.id}/typing`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ isTyping: val.trim().length > 0 }),
-    });
-    if (typingTimer.current) clearTimeout(typingTimer.current);
-    typingTimer.current = setTimeout(() => {
+
+    const now = Date.now();
+    if (val.trim().length > 0 && now - lastTypingSentRef.current > 2500) {
+      lastTypingSentRef.current = now;
+      void fetch(`/api/admin/support/conversations/${selected.id}/typing`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isTyping: true }),
+      });
+    }
+
+    if (stopTypingTimerRef.current) clearTimeout(stopTypingTimerRef.current);
+    stopTypingTimerRef.current = setTimeout(() => {
+      lastTypingSentRef.current = 0;
       void fetch(`/api/admin/support/conversations/${selected.id}/typing`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -152,8 +253,13 @@ export function SupportDeskClient({ agentName }: { agentName: string }) {
   }
 
   async function endChat(id: string) {
-    const res = await fetch(`/api/admin/support/conversations/${id}/end`, { method: "POST" });
-    if (res.ok) await loadQueue();
+    setBusyId(id);
+    try {
+      const res = await fetch(`/api/admin/support/conversations/${id}/end`, { method: "POST" });
+      if (res.ok) await loadQueue(true);
+    } finally {
+      setBusyId(null);
+    }
   }
 
   const queued = conversations.filter((c) => c.status === "QUEUED");
@@ -165,7 +271,7 @@ export function SupportDeskClient({ agentName }: { agentName: string }) {
       {/* Status banner */}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5">
         <div className="flex items-center gap-3">
-          <span className={`h-3 w-3 rounded-full ${isOnline ? "bg-emerald-500" : "bg-slate-300"}`} />
+          <span className={`h-3 w-3 shrink-0 rounded-full ${isOnline ? "bg-emerald-500" : "bg-slate-300"}`} />
           <div>
             <p className="font-bold text-slate-900">
               {agentName}: {loadingStatus ? "Checking status..." : isOnline ? "Online and accepting chats" : "Offline"}
@@ -175,25 +281,36 @@ export function SupportDeskClient({ agentName }: { agentName: string }) {
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={toggleOnline}
-          disabled={loadingStatus}
-          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
-            isOnline
-              ? "border border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
-              : "bg-emerald-600 text-white hover:bg-emerald-700"
-          }`}
-        >
-          <Power className="h-4 w-4" />
-          {isOnline ? "Go Offline" : "Go Online"}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void loadQueue(true)}
+            disabled={refreshing}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+            Refresh
+          </button>
+          <button
+            type="button"
+            onClick={toggleOnline}
+            disabled={loadingStatus}
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
+              isOnline
+                ? "border border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                : "bg-emerald-600 text-white hover:bg-emerald-700"
+            }`}
+          >
+            <Power className="h-4 w-4" />
+            {isOnline ? "Go Offline" : "Go Online"}
+          </button>
+        </div>
       </div>
 
       {/* Console grid */}
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* Queue & conversations sidebar */}
-        <div className="space-y-5 lg:col-span-4">
+        {/* Queue & conversations sidebar (hidden on mobile while a chat is open) */}
+        <div className={`space-y-5 lg:col-span-4 ${selected ? "hidden lg:block" : "block"}`}>
           <div className="rounded-2xl border border-slate-200 bg-white p-4">
             <h2 className="mb-3 flex items-center justify-between text-sm font-bold uppercase tracking-wider text-slate-500">
               <span>Waiting Queue</span>
@@ -207,9 +324,7 @@ export function SupportDeskClient({ agentName }: { agentName: string }) {
                   <div key={c.id} className="rounded-xl border border-amber-200 bg-amber-50/50 p-3">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-bold text-slate-900">
-                          {c.visitorName || "Visitor"}
-                        </p>
+                        <p className="truncate text-sm font-bold text-slate-900">{c.visitorName || "Visitor"}</p>
                         <p className="truncate text-xs text-slate-500">
                           {c.visitorEmail || `Queue #${c.queuePosition} | ${c.locale.toUpperCase()}`}
                         </p>
@@ -217,17 +332,16 @@ export function SupportDeskClient({ agentName }: { agentName: string }) {
                       <span className="shrink-0 text-[11px] text-slate-400">{fmtTime(c.createdAt)}</span>
                     </div>
                     {c.messages.length > 0 && (
-                      <p className="mt-1.5 line-clamp-2 text-xs text-slate-700">
-                        {c.messages[c.messages.length - 1]?.body}
-                      </p>
+                      <p className="mt-1.5 line-clamp-2 text-xs text-slate-700">{c.messages[c.messages.length - 1]?.body}</p>
                     )}
                     <button
                       type="button"
+                      disabled={busyId === c.id}
                       onClick={() => void acceptChat(c.id)}
-                      className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#C94100] px-3 py-2 text-xs font-semibold text-white hover:bg-[#AD3700]"
+                      className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#C94100] px-3 py-2 text-xs font-semibold text-white hover:bg-[#AD3700] disabled:opacity-60"
                     >
-                      <Check className="h-3.5 w-3.5" />
-                      Accept conversation
+                      {busyId === c.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+                      {busyId === c.id ? "Accepting..." : "Accept conversation"}
                     </button>
                   </div>
                 ))}
@@ -296,7 +410,7 @@ export function SupportDeskClient({ agentName }: { agentName: string }) {
         </div>
 
         {/* Active conversation thread */}
-        <div className="flex min-h-[520px] flex-col rounded-2xl border border-slate-200 bg-white lg:col-span-8">
+        <div className={`min-h-[520px] flex-col rounded-2xl border border-slate-200 bg-white lg:col-span-8 lg:flex ${selected ? "flex" : "hidden lg:flex"}`}>
           {!selected ? (
             <div className="flex flex-1 flex-col items-center justify-center p-10 text-center text-slate-400">
               <MessageSquare className="h-10 w-10 text-slate-300" />
@@ -304,29 +418,41 @@ export function SupportDeskClient({ agentName }: { agentName: string }) {
             </div>
           ) : (
             <>
-              <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-                <div>
-                  <h3 className="font-bold text-slate-900">{selected.visitorName || "Visitor"}</h3>
-                  <p className="text-xs text-slate-500">
-                    {selected.visitorEmail ? `${selected.visitorEmail} | ` : ""}
-                    Status: {selected.status} | Language: {selected.locale.toUpperCase()}
-                  </p>
+              <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-3.5 sm:px-5 sm:py-4">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedId(null)}
+                    aria-label="Back to queue"
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 lg:hidden"
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                  </button>
+                  <div className="min-w-0">
+                    <h3 className="truncate font-bold text-slate-900">{selected.visitorName || "Visitor"}</h3>
+                    <p className="truncate text-xs text-slate-500">
+                      {selected.visitorEmail ? `${selected.visitorEmail} | ` : ""}
+                      Status: {selected.status} | Language: {selected.locale.toUpperCase()}
+                    </p>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex shrink-0 items-center gap-2">
                   {selected.status === "QUEUED" && (
                     <button
                       type="button"
+                      disabled={busyId === selected.id}
                       onClick={() => void acceptChat(selected.id)}
-                      className="rounded-lg bg-[#C94100] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#AD3700]"
+                      className="rounded-lg bg-[#C94100] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#AD3700] disabled:opacity-60"
                     >
-                      Accept
+                      {busyId === selected.id ? "Accepting..." : "Accept"}
                     </button>
                   )}
                   {selected.status !== "ENDED" && (
                     <button
                       type="button"
+                      disabled={busyId === selected.id}
                       onClick={() => void endChat(selected.id)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-60"
                     >
                       <XCircle className="h-3.5 w-3.5" />
                       End chat
@@ -335,7 +461,7 @@ export function SupportDeskClient({ agentName }: { agentName: string }) {
                 </div>
               </div>
 
-              <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto p-5">
+              <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto p-4 sm:p-5">
                 {selected.messages.map((m) => (
                   <div
                     key={m.id}
@@ -348,24 +474,19 @@ export function SupportDeskClient({ agentName }: { agentName: string }) {
                     }`}
                   >
                     {m.senderType === "SYSTEM" ? (
-                      <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
-                        {m.body}
-                      </span>
+                      <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">{m.body}</span>
                     ) : (
                       <div
-                        className={`max-w-[78%] rounded-2xl px-4 py-2.5 text-sm ${
+                        className={`max-w-[82%] rounded-2xl px-4 py-2.5 text-sm ${
                           m.senderType === "AGENT"
                             ? "bg-[#C94100] text-white"
                             : "bg-slate-100 text-slate-900"
-                        }`}
+                        } ${m.pending ? "opacity-75" : ""}`}
                       >
                         <p className="whitespace-pre-wrap">{m.body}</p>
-                        <p
-                          className={`mt-1 text-[10px] ${
-                            m.senderType === "AGENT" ? "text-white/75" : "text-slate-400"
-                          }`}
-                        >
+                        <p className={`mt-1 text-[10px] ${m.senderType === "AGENT" ? "text-white/75" : "text-slate-400"}`}>
                           {m.senderName} | {fmtTime(m.createdAt)}
+                          {m.pending ? " | Sending..." : ""}
                         </p>
                       </div>
                     )}
@@ -373,15 +494,13 @@ export function SupportDeskClient({ agentName }: { agentName: string }) {
                 ))}
 
                 {selected.visitorTyping && (
-                  <p className="text-xs italic text-slate-400">
-                    {selected.visitorName || "Visitor"} is typing...
-                  </p>
+                  <p className="text-xs italic text-slate-400">{selected.visitorName || "Visitor"} is typing...</p>
                 )}
 
                 {selected.rating && (
                   <div className="mx-auto mt-4 max-w-md rounded-xl border border-amber-200 bg-amber-50 p-3 text-center text-xs text-amber-900">
                     Visitor rating: <strong>{selected.rating}/5</strong>
-                    {selected.feedback ? ` — "${selected.feedback}"` : ""}
+                    {selected.feedback ? ` | "${selected.feedback}"` : ""}
                   </div>
                 )}
               </div>
@@ -406,9 +525,7 @@ export function SupportDeskClient({ agentName }: { agentName: string }) {
                 </form>
               ) : (
                 <div className="border-t border-slate-200 bg-slate-50 px-5 py-3 text-center text-xs text-slate-500">
-                  {selected.status === "QUEUED"
-                    ? "Accept this conversation to send messages."
-                    : "This conversation has ended."}
+                  {selected.status === "QUEUED" ? "Accept this conversation to send messages." : "This conversation has ended."}
                 </div>
               )}
             </>

@@ -2,6 +2,7 @@ import { requireUser } from "@/lib/auth";
 import { getSettings, SETTINGS, type SettingDef, type SettingKey } from "@/lib/settings";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ImageUploadField } from "@/components/admin/ImageUploadField";
+import { SubmitButton } from "@/components/admin/SubmitButton";
 import { saveSettingsAction } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -70,9 +71,9 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
         ))}
 
         <div className="sticky bottom-4 flex justify-end">
-          <button type="submit" className="btn btn-primary shadow-lift">
+          <SubmitButton pendingLabel="Saving settings..." className="btn btn-primary shadow-lift">
             Save all settings
-          </button>
+          </SubmitButton>
         </div>
       </form>
     </AdminShell>

@@ -5,6 +5,7 @@ import { getSettings } from "@/lib/settings";
 import { formatBytes } from "@/lib/i18n";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { BuildUploadForm } from "@/components/admin/BuildUploadForm";
+import { SubmitButton } from "@/components/admin/SubmitButton";
 import { createBuildAction, toggleBuildAction, updateDistributionAction } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -86,9 +87,9 @@ export default async function AdminBuildsPage({ searchParams }: { searchParams: 
             <input id="d-code" name="betaCode" defaultValue={settings.betaCode} placeholder="e.g. CONNECT-BETA-2026" className="field" />
           </div>
           <div className="sm:col-span-2">
-            <button type="submit" className="btn btn-primary">
+            <SubmitButton pendingLabel="Saving settings..." className="btn btn-primary">
               Save distribution settings
-            </button>
+            </SubmitButton>
           </div>
         </form>
       </section>
@@ -162,18 +163,24 @@ export default async function AdminBuildsPage({ searchParams }: { searchParams: 
                           <form action={toggleBuildAction}>
                             <input type="hidden" name="id" value={b.id} />
                             <input type="hidden" name="op" value="latest" />
-                            <button className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold hover:border-brand hover:text-brand-deeper">Set latest</button>
+                            <SubmitButton pendingLabel="..." className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold hover:border-brand hover:text-brand-deeper">
+                              Set latest
+                            </SubmitButton>
                           </form>
                         )}
                         <form action={toggleBuildAction}>
                           <input type="hidden" name="id" value={b.id} />
                           <input type="hidden" name="op" value="publish" />
-                          <button className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold hover:bg-slate-50">{b.published ? "Unpublish" : "Publish"}</button>
+                          <SubmitButton pendingLabel="..." className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold hover:bg-slate-50">
+                            {b.published ? "Unpublish" : "Publish"}
+                          </SubmitButton>
                         </form>
                         <form action={toggleBuildAction}>
                           <input type="hidden" name="id" value={b.id} />
                           <input type="hidden" name="op" value="delete" />
-                          <button className="rounded-lg border border-red-200 px-2.5 py-1 text-xs font-semibold text-red-600 hover:bg-red-50">Delete</button>
+                          <SubmitButton pendingLabel="..." className="rounded-lg border border-red-200 px-2.5 py-1 text-xs font-semibold text-red-600 hover:bg-red-50">
+                            Delete
+                          </SubmitButton>
                         </form>
                       </div>
                     </td>

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { CONTENT, CONTENT_PAGES, type ContentKey } from "@/lib/content-defaults";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ImageUploadField } from "@/components/admin/ImageUploadField";
+import { SubmitButton } from "@/components/admin/SubmitButton";
 import { saveContentAction } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -86,9 +87,9 @@ export default async function AdminContentPage({ searchParams }: { searchParams:
           </div>
         </div>
         <div className="sticky bottom-4 flex justify-end">
-          <button type="submit" className="btn btn-primary shadow-lift">
+          <SubmitButton pendingLabel="Saving changes..." className="btn btn-primary shadow-lift">
             Save changes
-          </button>
+          </SubmitButton>
         </div>
       </form>
     </AdminShell>

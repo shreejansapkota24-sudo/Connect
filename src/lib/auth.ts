@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -29,18 +30,37 @@ export async function destroySession() {
   (await cookies()).delete(COOKIE);
 }
 
-/** Current logged-in CMS user (re-read from the DB so deactivation / role changes apply at once). */
-export async function getCurrentUser(): Promise<User | null> {
+const USER_CACHE_TTL_MS = 20_000;
+const userCache = new Map<string, { user: User | null; expiresAt: number }>();
+
+export function invalidateAdminUserCache(userId?: string) {
+  if (userId) userCache.delete(userId);
+  else userCache.clear();
+}
+
+/**
+ * Current logged-in CMS user.
+ * Memoized per-request with React cache() and briefly cached per warm process (20s)
+ * so navigating or polling inside /admin avoids a full Postgres round-trip every time.
+ * Always invalidated immediately on role, status, password, or 2FA updates.
+ */
+export const getCurrentUser = cache(async (): Promise<User | null> => {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, authSecret());
-    const user = await prisma.user.findUnique({ where: { id: String(payload.uid) } });
+    const uid = String(payload.uid);
+    const cached = userCache.get(uid);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.user && cached.user.active ? cached.user : null;
+    }
+    const user = await prisma.user.findUnique({ where: { id: uid } });
+    userCache.set(uid, { user, expiresAt: Date.now() + USER_CACHE_TTL_MS });
     return user && user.active ? user : null;
   } catch {
     return null;
   }
-}
+});
 
 export type AdminModule = "dashboard" | "builds" | "content" | "home" | "entities" | "leads" | "support" | "knowledge" | "legal" | "settings" | "users" | "redirects" | "activity";
 

@@ -6,7 +6,8 @@ const g = globalThis as unknown as { prisma?: PrismaClient };
 export const hasDb = Boolean(process.env.DATABASE_URL);
 
 export const prisma = g.prisma ?? new PrismaClient({ log: ["error"] });
-if (process.env.NODE_ENV !== "production") g.prisma = prisma;
+// Always reuse PrismaClient on warm serverless containers to avoid connection overhead.
+g.prisma = prisma;
 
 /** Run a DB read and fall back gracefully so public pages still render (with default copy) if the DB is not configured or down. */
 export async function safe<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
