@@ -113,9 +113,15 @@ export function ExplainerVideo({ locale }: { locale: Locale }) {
         )}
       </div>
 
-      {video.comingSoon && (
+      {video.comingSoon ? (
         <p className="mt-3.5 text-center text-xs font-semibold text-stone-700 dark:text-slate-300">
           {isNe ? video.badgeNe : video.badgeEn}
+        </p>
+      ) : (
+        <p className="mt-3.5 text-center text-xs font-medium text-stone-600 dark:text-slate-400">
+          {isNe
+            ? "Connect Tourist Android बेटा APK गाइड · अहिले /download बाट डाउनलोड गरी परीक्षण गर्नुहोस्।"
+            : "Connect Tourist Android Beta APK walkthrough · Download and test now at /download."}
         </p>
       )}
     </div>

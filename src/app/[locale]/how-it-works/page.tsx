@@ -37,11 +37,11 @@ export default async function HowItWorks({ params }: P) {
       <section className="section border-t border-stone-200 bg-cream dark:border-slate-800 dark:bg-[#0E182B]" id="video">
         <div className="wrap">
           <SectionHead
-            title={isNe ? "Connect कसरी काम गर्छ, भिडियोमा हेर्नुहोस्" : "Watch how Connect works"}
+            title={isNe ? "Connect Tourist एप गाइड (भिडियोमा हेर्नुहोस्)" : "Connect Tourist Android Beta Walkthrough"}
             sub={
               isNe
-                ? "यात्रु र स्थानीय गाइड दुवैका लागि पूरा प्रक्रिया अंग्रेजी र नेपालीमा।"
-                : "A walkthrough for travellers and local guides, available in English and Nepali."
+                ? "वास्तविक बेटा APK डाउनलोड, इन्स्टल र प्रयोग गर्ने चरणबद्ध तरिका नेपाली र अंग्रेजीमा।"
+                : "Step-by-step guide using real Connect Tourist beta APK screens, in English and Nepali."
             }
           />
           <LazyExplainerVideo locale={locale} />
@@ -49,11 +49,12 @@ export default async function HowItWorks({ params }: P) {
             data={{
               "@context": "https://schema.org",
               "@type": "VideoObject",
-              name: "Meet Connect | Travel Nepal with Verified Local Guides",
-              description: "Walkthrough explaining how travellers and verified local guides use Connect across Nepal.",
+              name: "Connect Tourist Android Beta App Walkthrough (Real APK Guide)",
+              description:
+                "Step-by-step guide showing how to download, install, and test the Connect Tourist Android beta APK across Nepal.",
               thumbnailUrl: [`${base}${siteConfig.video.en.poster}`],
-              uploadDate: "2026-12-12T00:00:00+05:45",
-              duration: "PT1M44S",
+              uploadDate: "2026-12-29T00:00:00+05:45",
+              duration: "PT2M4S",
               contentUrl: `${base}${siteConfig.video.en.src}`,
             }}
           />

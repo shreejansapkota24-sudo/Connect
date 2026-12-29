@@ -196,31 +196,31 @@ export const siteConfig = {
   ] satisfies PaymentMethodConfig[],
 
   /**
-   * "Introducing Connect" audio-synced narrated explainer videos (English & Nepali with neural voiceover + background music).
-   * To swap in filmed videos later, replace `en.src` / `ne.src` (or paste `youtubeUrl`) and set `comingSoon: false`.
+   * "Connect Tourist Android Beta" real-APK walkthrough videos (English & Nepali ElevenLabs narration + warm background music).
+   * To swap in filmed videos later, replace `en.src` / `ne.src` (or paste `youtubeUrl`).
    */
   video: {
-    src: process.env.NEXT_PUBLIC_VIDEO_SRC || "/video/introducing-connect-en.mp4",
+    src: process.env.NEXT_PUBLIC_VIDEO_SRC || "/video/connect-tourist-guide-en.mp4",
     en: {
-      src: process.env.NEXT_PUBLIC_VIDEO_EN_SRC || "/video/introducing-connect-en.mp4",
-      poster: "/video/poster-en.jpg",
-      durationSeconds: 104,
-      durationLabel: "1:44",
+      src: process.env.NEXT_PUBLIC_VIDEO_EN_SRC || "/video/connect-tourist-guide-en.mp4",
+      poster: "/video/poster-tourist-en.jpg",
+      durationSeconds: 124,
+      durationLabel: "2:04",
     },
     ne: {
-      src: process.env.NEXT_PUBLIC_VIDEO_NE_SRC || "/video/introducing-connect-ne.mp4",
-      poster: "/video/poster-ne.jpg",
-      durationSeconds: 117,
-      durationLabel: "१:५७",
+      src: process.env.NEXT_PUBLIC_VIDEO_NE_SRC || "/video/connect-tourist-guide-ne.mp4",
+      poster: "/video/poster-tourist-ne.jpg",
+      durationSeconds: 148,
+      durationLabel: "२:२८",
     },
     youtubeUrl: process.env.NEXT_PUBLIC_VIDEO_YOUTUBE_URL || "",
-    poster: "/video/poster-en.jpg",
-    captionsEn: "/video/captions.en.vtt",
-    captionsNe: "/video/captions.ne.vtt",
-    durationSeconds: 104,
-    comingSoon: true,
-    badgeEn: "Stay tuned! Our app is coming soon. We're working hard to bring you an amazing experience.",
-    badgeNe: "सँगै रहनुहोला! हाम्रो एप छिट्टै आउँदैछ। उत्कृष्ट अनुभव दिन हामी निरन्तर मिहिनेत गरिरहेका छौं।",
+    poster: "/video/poster-tourist-en.jpg",
+    captionsEn: "/video/captions-tourist-en.vtt",
+    captionsNe: "/video/captions-tourist-ne.vtt",
+    durationSeconds: 124,
+    comingSoon: false,
+    badgeEn: "Connect Tourist Android Beta APK walkthrough — download and test now at /download.",
+    badgeNe: "Connect Tourist Android बेटा APK गाइड — अहिले /download बाट डाउनलोड गरी परीक्षण गर्नुहोस्।",
   },
 
   /** Static approximate exchange rates (base = NPR) for transparent trip/guide estimates. */
