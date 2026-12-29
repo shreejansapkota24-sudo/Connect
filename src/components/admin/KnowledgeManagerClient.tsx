@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Archive, BookOpen, Database, History, Plus, RefreshCw, Search, Sparkles } from "lucide-react";
+import { Archive, BookOpen, Bot, ChevronDown, ChevronUp, Database, GraduationCap, History, Plus, RefreshCw, Search, Sparkles } from "lucide-react";
 
 type Status = "DRAFT" | "ACTIVE" | "RETIRED";
 
@@ -72,10 +72,22 @@ export function KnowledgeManagerClient() {
   const [formContent, setFormContent] = useState("");
   const [formChangeNote, setFormChangeNote] = useState("");
 
-  // RAG Tester state
+  // Guide toggle
+  const [showGuide, setShowGuide] = useState(true);
+
+  // RAG Tester + Live AI Reply state
   const [testQuery, setTestQuery] = useState("");
+  const [testLocale, setTestLocale] = useState<"en" | "ne">("en");
   const [testResult, setTestResult] = useState<{ chunks: TestChunk[]; usedVectors: boolean; storageMode: string } | null>(null);
+  const [liveReply, setLiveReply] = useState<{
+    text: string;
+    provider: string;
+    detail: string;
+    vectors: string;
+    sources: string;
+  } | null>(null);
   const [testing, setTesting] = useState(false);
+  const [testingLive, setTestingLive] = useState(false);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -118,20 +130,48 @@ export function KnowledgeManagerClient() {
     }
   }
 
+  function computeNextDocId(): string {
+    let maxNum = 8;
+    for (const d of docs) {
+      const m = d.docId.match(/^CONNECT-KB-(\d+)$/i);
+      if (m) {
+        const n = parseInt(m[1], 10);
+        if (n > maxNum) maxNum = n;
+      }
+    }
+    return `CONNECT-KB-${String(maxNum + 1).padStart(3, "0")}`;
+  }
+
   function openCreate() {
     setSelectedDoc(null);
     setRevisions([]);
     setShowCreate(true);
-    setFormDocId("CONNECT-KB-009");
+    setFormDocId(computeNextDocId());
     setFormTitle("");
     setFormVersion("1.0");
-    setFormStatus("DRAFT");
+    setFormStatus("ACTIVE");
     setFormEffective(new Date().toISOString().slice(0, 10));
-    setFormCategory("Platform");
-    setFormContent("## Overview\n");
+    setFormCategory("FAQ");
+    setFormContent(
+      "## Question 1\nQ: What should travellers ask Connect about?\nA: Write your official confirmed answer clearly here.\n\n## Question 2\nQ: How can I contact Connect support?\nA: Replace with your confirmed support channel or instruction.\n",
+    );
     setFormChangeNote("");
     setNotice("");
     setError("");
+  }
+
+  function applyTemplate(kind: "qa" | "policy") {
+    if (kind === "qa") {
+      setFormCategory("FAQ");
+      setFormContent(
+        "## Question 1\nQ: Ask the question the way a real user would (English or Nepali).\nA: Write the clear, accurate, official answer here.\n\n## Question 2\nQ: Add another common question here.\nA: Write the clear, accurate, official answer here.\n",
+      );
+    } else {
+      setFormCategory("Policy");
+      setFormContent(
+        "## Overview\nExplain what this Connect rule, guide instruction, or policy covers.\n\n## What Is Confirmed\n- List each officially confirmed fact clearly.\n\n## Not Confirmed Yet\n- List any details that Connect AI must NOT guess yet.\n",
+      );
+    }
   }
 
   async function saveCreate(e: React.FormEvent) {
@@ -279,6 +319,49 @@ export function KnowledgeManagerClient() {
     }
   }
 
+  async function handleTestLiveAi() {
+    if (!testQuery.trim()) return;
+    setTestingLive(true);
+    setLiveReply({ text: "", provider: "connecting", detail: "", vectors: "false", sources: "" });
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: testQuery.trim(), history: [], locale: testLocale }),
+      });
+      const provider = res.headers.get("X-Connect-AI-Provider") || "unknown";
+      const detail = res.headers.get("X-Connect-AI-Detail") || "";
+      const vectors = res.headers.get("X-Connect-AI-Vectors") || "false";
+      const sources = res.headers.get("X-Connect-AI-Sources") || "";
+
+      if (!res.body) {
+        const text = await res.text();
+        setLiveReply({ text, provider, detail, vectors, sources });
+        return;
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let full = "";
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        full += decoder.decode(value, { stream: true });
+        setLiveReply({ text: full, provider, detail, vectors, sources });
+      }
+    } catch (err) {
+      setLiveReply({
+        text: (err as Error).message || "Failed to reach /api/chat",
+        provider: "error",
+        detail: "network_error",
+        vectors: "false",
+        sources: "",
+      });
+    } finally {
+      setTestingLive(false);
+    }
+  }
+
   return (
     <div className="space-y-6">
       {/* Live Gemini & Storage Status */}
@@ -342,6 +425,49 @@ export function KnowledgeManagerClient() {
 
       {notice && <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{notice}</div>}
       {error && <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{error}</div>}
+
+      {/* How to Train Connect AI (collapsible) */}
+      <div className="rounded-2xl border border-orange-200 bg-orange-50/70">
+        <button
+          type="button"
+          onClick={() => setShowGuide((v) => !v)}
+          className="flex w-full items-center justify-between px-5 py-3.5 text-left"
+        >
+          <span className="flex items-center gap-2 text-sm font-bold text-slate-900">
+            <GraduationCap className="h-4 w-4 text-[#C94100]" />
+            How to Train Connect AI (4 Simple Steps)
+          </span>
+          {showGuide ? <ChevronUp className="h-4 w-4 text-slate-500" /> : <ChevronDown className="h-4 w-4 text-slate-500" />}
+        </button>
+        {showGuide && (
+          <div className="grid gap-3 border-t border-orange-200/70 px-5 py-4 text-xs text-slate-700 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-xl bg-white p-3 shadow-sm">
+              <p className="font-bold text-slate-900">1. Seed baseline docs</p>
+              <p className="mt-1 text-slate-600">
+                Click <strong>Seed 8 baseline</strong> once to load all official Connect docs into PostgreSQL.
+              </p>
+            </div>
+            <div className="rounded-xl bg-white p-3 shadow-sm">
+              <p className="font-bold text-slate-900">2. Add or edit ACTIVE docs</p>
+              <p className="mt-1 text-slate-600">
+                Use <strong>New doc</strong> or <strong>Edit</strong>. Split topics with <code>## Headings</code> or <code>Q: / A:</code> pairs. Set status to <strong>ACTIVE</strong>.
+              </p>
+            </div>
+            <div className="rounded-xl bg-white p-3 shadow-sm">
+              <p className="font-bold text-slate-900">3. Re-index vectors</p>
+              <p className="mt-1 text-slate-600">
+                Click <strong>Re-index</strong> so Gemini creates semantic embeddings for English, Nepali, and mixed questions.
+              </p>
+            </div>
+            <div className="rounded-xl bg-white p-3 shadow-sm">
+              <p className="font-bold text-slate-900">4. Test Live AI Reply</p>
+              <p className="mt-1 text-slate-600">
+                Use the tester below to confirm <strong>gemini-rag</strong> answers cleanly and check vector status.
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
 
       {/* Document Table */}
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
@@ -510,9 +636,27 @@ export function KnowledgeManagerClient() {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-600">
-              Markdown Content (use ## headings to control RAG chunks)
-            </label>
+            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+              <label className="block text-xs font-semibold text-slate-600">
+                Markdown Content (use ## headings to control RAG chunks)
+              </label>
+              <div className="flex gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => applyTemplate("qa")}
+                  className="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                >
+                  Q&amp;A Training Template
+                </button>
+                <button
+                  type="button"
+                  onClick={() => applyTemplate("policy")}
+                  className="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                >
+                  Guide / Policy Template
+                </button>
+              </div>
+            </div>
             <textarea
               required
               rows={12}
@@ -564,36 +708,93 @@ export function KnowledgeManagerClient() {
         </form>
       )}
 
-      {/* Retrieval Tester */}
+      {/* Retrieval & Live AI Tester */}
       <div className="rounded-2xl border border-slate-200 bg-white p-6">
-        <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-          <Search className="h-4 w-4 text-[#C94100]" />
-          Test RAG Retrieval
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
+            <Search className="h-4 w-4 text-[#C94100]" />
+            Test Connect AI &amp; RAG Retrieval
+          </h2>
+          <div className="inline-flex rounded-lg border border-slate-200 p-0.5 text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => setTestLocale("en")}
+              className={`rounded-md px-2.5 py-1 ${testLocale === "en" ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"}`}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              onClick={() => setTestLocale("ne")}
+              className={`rounded-md px-2.5 py-1 ${testLocale === "ne" ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"}`}
+            >
+              नेपाली
+            </button>
+          </div>
+        </div>
         <p className="mt-1 text-xs text-slate-500">
-          Try English, Nepali (e.g. भुक्तानी के हो?), or mixed Nepali-English (e.g. booking kasari huncha?).
+          Try English, Nepali (e.g. सगरमाथा कहिले घुम्ने?), or mixed Nepali-English (e.g. booking kasari huncha?).
         </p>
-        <form onSubmit={handleTest} className="mt-3 flex gap-2">
+        <form onSubmit={handleTest} className="mt-3 flex flex-wrap gap-2">
           <input
             type="text"
             value={testQuery}
             onChange={(e) => setTestQuery(e.target.value)}
-            placeholder="Ask a test question..."
-            className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+            placeholder="Ask any question to test retrieval and live Gemini AI..."
+            className="min-w-[220px] flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
           />
           <button
             type="submit"
-            disabled={testing}
-            className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+            disabled={testing || !testQuery.trim()}
+            className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"
           >
-            {testing ? "Searching..." : "Retrieve"}
+            {testing ? "Searching..." : "Retrieve Chunks"}
+          </button>
+          <button
+            type="button"
+            disabled={testingLive || !testQuery.trim()}
+            onClick={() => void handleTestLiveAi()}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#C94100] px-4 py-2 text-sm font-semibold text-white hover:bg-[#AD3700] disabled:opacity-50"
+          >
+            <Bot className="h-4 w-4" />
+            {testingLive ? "Asking AI..." : "Test Live AI Reply"}
           </button>
         </form>
+
+        {liveReply && (
+          <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+              <span
+                className={`rounded-full px-2.5 py-0.5 ${
+                  liveReply.provider === "gemini-rag" || liveReply.provider === "claude-rag"
+                    ? "bg-emerald-100 text-emerald-800"
+                    : liveReply.provider === "connecting"
+                      ? "bg-slate-200 text-slate-700"
+                      : "bg-amber-100 text-amber-800"
+                }`}
+              >
+                Provider: {liveReply.provider}
+              </span>
+              <span
+                className={`rounded-full px-2.5 py-0.5 ${
+                  liveReply.vectors === "true" ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-700"
+                }`}
+              >
+                Vectors: {liveReply.vectors === "true" ? "Yes" : "No"}
+              </span>
+              {liveReply.detail && <span className="font-mono font-normal text-slate-600">{liveReply.detail}</span>}
+              {liveReply.sources && <span className="font-normal text-slate-500">Sources: {liveReply.sources}</span>}
+            </div>
+            <p className="mt-2.5 whitespace-pre-wrap text-sm leading-relaxed text-slate-800">
+              {liveReply.text || "Waiting for response..."}
+            </p>
+          </div>
+        )}
 
         {testResult && (
           <div className="mt-4 space-y-2.5">
             <p className="text-xs text-slate-500">
-              Vectors used: <strong>{testResult.usedVectors ? "Yes (gemini-embedding-001)" : "No (lexical bilingual fallback)"}</strong> | Storage: {testResult.storageMode}
+              Vectors used: <strong>{testResult.usedVectors ? "Yes (Gemini embeddings)" : "No (lexical bilingual fallback)"}</strong> | Storage: {testResult.storageMode}
             </p>
             {testResult.chunks.map((c, i) => (
               <div key={`${c.docId}-${c.heading}-${i}`} className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { cleanGeminiApiKey, getCandidateChatModels } from "@/lib/gemini-models";
 
 export const dynamic = "force-dynamic";
 
@@ -379,8 +380,8 @@ export async function POST(req: NextRequest) {
     };
 
     const plan = buildGroundedPlan(input);
-    const geminiKey = process.env.GEMINI_API_KEY?.trim();
-    const claudeKey = process.env.ANTHROPIC_API_KEY?.trim();
+    const geminiKey = cleanGeminiApiKey(process.env.GEMINI_API_KEY);
+    const claudeKey = cleanGeminiApiKey(process.env.ANTHROPIC_API_KEY);
 
     if (geminiKey || claudeKey) {
       const prompt = `Create a practical, realistic ${input.days}-day Nepal draft itinerary as strict JSON only (no markdown fences) for: destination=${input.destination}, difficulty=${input.difficulty}, budget=${input.budget}, preferredGuideLanguage=${input.language}, groupType=${input.groupType}, responseLanguage=${input.locale === "ne" ? "Nepali (Devanagari)" : "English"}.
@@ -411,22 +412,51 @@ Use this exact JSON schema:
             rawText = j.content?.[0]?.text || "";
           }
         } else if (geminiKey) {
-          const model = process.env.GEMINI_MODEL || "gemini-2.0-flash";
-          const r = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiKey)}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: [{ role: "user", parts: [{ text: prompt }] }],
-                generationConfig: { temperature: 0.4, maxOutputTokens: 900, responseMimeType: "application/json" },
-              }),
-              signal: AbortSignal.timeout(15000),
-            },
+          const primaryModel = (process.env.GEMINI_MODEL || "gemini-2.5-flash").trim();
+          const initialModels = Array.from(
+            new Set([primaryModel, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-flash-latest"]),
           );
-          if (r.ok) {
-            const j = (await r.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
-            rawText = j.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          const tried = new Set<string>();
+          let authFailed = false;
+
+          const tryPlannerModels = async (models: string[]) => {
+            for (const model of models) {
+              if (!model || tried.has(model) || tried.size >= 6) continue;
+              tried.add(model);
+              const r = await fetch(
+                `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+                {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    "x-goog-api-key": geminiKey,
+                  },
+                  body: JSON.stringify({
+                    contents: [{ role: "user", parts: [{ text: prompt }] }],
+                    generationConfig: { temperature: 0.4, maxOutputTokens: 900, responseMimeType: "application/json" },
+                  }),
+                  signal: AbortSignal.timeout(15000),
+                },
+              );
+              if (r.ok) {
+                const j = (await r.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+                rawText = j.candidates?.[0]?.content?.parts?.[0]?.text || "";
+                return;
+              }
+              if (r.status === 401 || r.status === 403) {
+                authFailed = true;
+                return;
+              }
+              if (r.status !== 404 && r.status !== 429) {
+                return;
+              }
+            }
+          };
+
+          await tryPlannerModels(initialModels);
+          if (!rawText && !authFailed && tried.size < 6) {
+            const discovered = await getCandidateChatModels(geminiKey, primaryModel);
+            await tryPlannerModels(discovered);
           }
         }
 

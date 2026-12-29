@@ -12,6 +12,7 @@
 import crypto from "crypto";
 import { INITIAL_KNOWLEDGE_DOCS } from "@/data/connect-kb-docs";
 import { hasDb, prisma } from "./db";
+import { cleanGeminiApiKey, getCandidateEmbeddingModels } from "./gemini-models";
 
 export type KnowledgeStatus = "DRAFT" | "ACTIVE" | "RETIRED";
 
@@ -86,8 +87,10 @@ export function getGeminiEmbeddingModel(): string {
 }
 
 function getGeminiApiKey(): string {
-  return (process.env.GEMINI_API_KEY || "").trim().replace(/^["']|["']$/g, "");
+  return cleanGeminiApiKey(process.env.GEMINI_API_KEY);
 }
+
+const gEmbed = globalThis as unknown as { __connectWorkingEmbedModel?: string | null };
 
 export function getRagConfigStatus(storageMode: "postgres" | "memory-fallback" = hasDb ? "postgres" : "memory-fallback"): RagConfigStatus {
   return {
@@ -176,6 +179,44 @@ export function chunkKnowledgeDocument(doc: {
 
 // ───────────────────────── Gemini Embeddings ─────────────────────────
 
+async function tryEmbedWithModel(
+  apiKey: string,
+  model: string,
+  text: string,
+  taskType: "RETRIEVAL_DOCUMENT" | "RETRIEVAL_QUERY",
+  title?: string,
+  includeOutputDim = true,
+): Promise<{ status: number; values?: number[] }> {
+  const payload: Record<string, unknown> = {
+    model: `models/${model}`,
+    taskType,
+    ...(includeOutputDim ? { outputDimensionality: 768 } : {}),
+    ...(title && taskType === "RETRIEVAL_DOCUMENT" ? { title: title.slice(0, 120) } : {}),
+    content: { parts: [{ text: text.slice(0, 6000) }] },
+  };
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:embedContent`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(12000),
+    },
+  );
+  if (!res.ok) {
+    return { status: res.status };
+  }
+  const json = (await res.json()) as { embedding?: { values?: number[] } };
+  const values = json.embedding?.values;
+  if (!Array.isArray(values) || values.length === 0) {
+    return { status: 502 };
+  }
+  return { status: 200, values };
+}
+
 export async function embedTextWithGemini(
   text: string,
   taskType: "RETRIEVAL_DOCUMENT" | "RETRIEVAL_QUERY" = "RETRIEVAL_DOCUMENT",
@@ -184,34 +225,46 @@ export async function embedTextWithGemini(
   const apiKey = getGeminiApiKey();
   if (!apiKey) return null;
 
-  const model = getGeminiEmbeddingModel();
-  try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:embedContent`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey,
-        },
-        body: JSON.stringify({
-          model: `models/${model}`,
-          taskType,
-          outputDimensionality: 768,
-          ...(title && taskType === "RETRIEVAL_DOCUMENT" ? { title: title.slice(0, 120) } : {}),
-          content: { parts: [{ text: text.slice(0, 6000) }] },
-        }),
-        signal: AbortSignal.timeout(12000),
-      },
-    );
-    if (!res.ok) return null;
-    const json = (await res.json()) as { embedding?: { values?: number[] } };
-    const values = json.embedding?.values;
-    if (!Array.isArray(values) || values.length === 0) return null;
-    return { values, model };
-  } catch {
+  const preferred = getGeminiEmbeddingModel();
+  const initialModels = Array.from(
+    new Set([gEmbed.__connectWorkingEmbedModel || "", preferred, "gemini-embedding-001", "text-embedding-004"].filter(Boolean)),
+  );
+  const tried = new Set<string>();
+  let authFailed = false;
+
+  const runBatch = async (models: string[]): Promise<{ values: number[]; model: string } | null> => {
+    for (const model of models) {
+      if (!model || tried.has(model) || tried.size >= 5) continue;
+      tried.add(model);
+      try {
+        let attempt = await tryEmbedWithModel(apiKey, model, text, taskType, title, true);
+        if (attempt.status === 400) {
+          // Some embedding models do not accept outputDimensionality
+          attempt = await tryEmbedWithModel(apiKey, model, text, taskType, title, false);
+        }
+        if (attempt.values) {
+          gEmbed.__connectWorkingEmbedModel = model;
+          return { values: attempt.values, model };
+        }
+        if (attempt.status === 401 || attempt.status === 403) {
+          authFailed = true;
+          return null;
+        }
+        if (attempt.status !== 404 && attempt.status !== 429 && attempt.status !== 400) {
+          return null;
+        }
+      } catch {
+        // Continue to next candidate model
+      }
+    }
     return null;
-  }
+  };
+
+  const first = await runBatch(initialModels);
+  if (first || authFailed) return first;
+
+  const discovered = await getCandidateEmbeddingModels(apiKey, preferred);
+  return await runBatch(discovered);
 }
 
 function cosineSimilarity(a: number[], b: number[]): number {
@@ -647,13 +700,20 @@ export async function getKnowledgeDocument(docId: string): Promise<KnowledgeDocD
 async function buildEmbeddedChunks(doc: { docId: string; title: string; version: string; content: string }) {
   const draft = chunkKnowledgeDocument(doc);
   const out = [];
-  for (const ch of draft) {
-    const emb = await embedTextWithGemini(`${doc.title} | ${ch.heading}\n${ch.content}`, "RETRIEVAL_DOCUMENT", doc.title);
-    out.push({
-      ...ch,
-      embeddingJson: emb ? JSON.stringify(emb.values) : "",
-      embeddingModel: emb ? emb.model : "",
-    });
+  const BATCH_SIZE = 5;
+  for (let i = 0; i < draft.length; i += BATCH_SIZE) {
+    const slice = draft.slice(i, i + BATCH_SIZE);
+    const batchResults = await Promise.all(
+      slice.map(async (ch) => {
+        const emb = await embedTextWithGemini(`${doc.title} | ${ch.heading}\n${ch.content}`, "RETRIEVAL_DOCUMENT", doc.title);
+        return {
+          ...ch,
+          embeddingJson: emb ? JSON.stringify(emb.values) : "",
+          embeddingModel: emb ? emb.model : "",
+        };
+      }),
+    );
+    out.push(...batchResults);
   }
   return out;
 }

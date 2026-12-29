@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { answerConnectFromRag, buildConnectRagSystemPrompt } from "@/lib/connect-ai";
 import { getGeminiChatModel, retrieveKnowledge } from "@/lib/connect-rag";
+import { cleanGeminiApiKey, getCandidateChatModels } from "@/lib/gemini-models";
 import { getOnlineAgentCount } from "@/lib/support-store";
 
 export const dynamic = "force-dynamic";
@@ -20,10 +21,6 @@ function rateLimited(ip: string): boolean {
 }
 
 type HistoryMsg = { role: string; text: string };
-
-function cleanKey(raw: string | undefined): string {
-  return (raw || "").trim().replace(/^["']|["']$/g, "");
-}
 
 /**
  * Gemini requires `contents` to:
@@ -68,62 +65,87 @@ async function streamFromGemini(
 ): Promise<{ stream: ReadableStream<Uint8Array>; model: string }> {
   const contents = buildGeminiContents(history, message);
   const primaryModel = getGeminiChatModel();
-  const candidateModels = Array.from(
-    new Set([primaryModel, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-1.5-flash"]),
+  const initialModels = Array.from(
+    new Set([primaryModel, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-flash-latest"]),
   );
 
+  const MAX_ATTEMPTS = 6;
+  const tried = new Set<string>();
+  const attempts: string[] = [];
   let upstream: Response | null = null;
   let usedModel = primaryModel;
-  let lastDetail = "network";
+  let authFailed = false;
 
-  for (const model of candidateModels) {
-    try {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": apiKey,
-          },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents,
-            generationConfig: {
-              temperature: 0.25,
-              maxOutputTokens: 1024,
-            },
-          }),
-          signal: AbortSignal.timeout(22000),
-        },
-      );
-      if (res.ok && res.body) {
-        upstream = res;
-        usedModel = model;
-        break;
-      }
-      // Capture sanitized error code only (never exposes API key)
-      let errCode = "";
+  const tryModels = async (models: string[]) => {
+    for (const model of models) {
+      if (!model || tried.has(model) || tried.size >= MAX_ATTEMPTS) continue;
+      tried.add(model);
       try {
-        const errJson = (await res.json()) as { error?: { status?: string } };
-        errCode = errJson.error?.status || "";
-      } catch {
-        // Ignore parse failure
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": apiKey,
+            },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents,
+              generationConfig: {
+                temperature: 0.25,
+                maxOutputTokens: 1024,
+              },
+            }),
+            signal: AbortSignal.timeout(22000),
+          },
+        );
+        if (res.ok && res.body) {
+          upstream = res;
+          usedModel = model;
+          return;
+        }
+        // Capture sanitized error code only (never exposes API key)
+        let errCode = "";
+        try {
+          const errJson = (await res.json()) as { error?: { status?: string } };
+          errCode = errJson.error?.status || "";
+        } catch {
+          // Ignore parse failure
+        }
+        attempts.push(`${model}:${res.status}${errCode ? `:${errCode}` : ""}`);
+        if (res.status === 401 || res.status === 403) {
+          authFailed = true;
+          return;
+        }
+        if (res.status !== 404 && res.status !== 429) {
+          return;
+        }
+      } catch (err) {
+        attempts.push(`${model}:${(err as Error)?.name || "fetch_error"}`);
       }
-      lastDetail = `${model}:${res.status}${errCode ? `:${errCode}` : ""}`;
-      if (res.status !== 404 && res.status !== 429) break;
-    } catch (err) {
-      lastDetail = `${model}:${(err as Error)?.name || "fetch_error"}`;
     }
+  };
+
+  await tryModels(initialModels);
+
+  // If hardcoded aliases returned 404/429, auto-discover live models enabled on this API key
+  if (!upstream && !authFailed && tried.size < MAX_ATTEMPTS) {
+    const discovered = await getCandidateChatModels(apiKey, primaryModel);
+    await tryModels(discovered);
   }
 
-  if (!upstream || !upstream.body) {
-    throw new Error(lastDetail);
+  if (!upstream) {
+    throw new Error(attempts.join("|") || "network");
+  }
+  const activeResponse = upstream as Response;
+  if (!activeResponse.body) {
+    throw new Error(attempts.join("|") || "empty_body");
   }
 
   const encoder = new TextEncoder();
   const decoder = new TextDecoder();
-  const reader = upstream.body.getReader();
+  const reader = activeResponse.body.getReader();
 
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
@@ -286,8 +308,8 @@ export async function POST(req: NextRequest) {
     const systemPrompt = buildConnectRagSystemPrompt(rag.chunks, locale, liveContext);
     const sources = Array.from(new Set(rag.chunks.map((c) => c.docId))).join(",");
 
-    const geminiKey = cleanKey(process.env.GEMINI_API_KEY);
-    const claudeKey = cleanKey(process.env.ANTHROPIC_API_KEY);
+    const geminiKey = cleanGeminiApiKey(process.env.GEMINI_API_KEY);
+    const claudeKey = cleanGeminiApiKey(process.env.ANTHROPIC_API_KEY);
 
     let stream: ReadableStream<Uint8Array>;
     let provider = "local-rag";
@@ -302,7 +324,7 @@ export async function POST(req: NextRequest) {
       } catch (err) {
         stream = streamTextSmoothly(answerConnectFromRag(message, rag.chunks, locale, liveContext));
         provider = "local-rag-fallback";
-        detail = (err as Error)?.message?.slice(0, 120) || "gemini_error";
+        detail = (err as Error)?.message?.slice(0, 240) || "gemini_error";
       }
     } else if (claudeKey) {
       try {

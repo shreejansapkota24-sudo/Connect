@@ -3,6 +3,7 @@ import { can, getCurrentUser, logActivity } from "@/lib/auth";
 import { reindexAllKnowledgeDocuments } from "@/lib/connect-rag";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export async function POST() {
   const user = await getCurrentUser();
